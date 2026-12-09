@@ -4,7 +4,7 @@
   "layout": "standard",
   "passed": false,
   "counts": {
-    "error": 3,
+    "error": 4,
     "warning": 1,
     "recommendation": 0
   },
@@ -45,6 +45,16 @@
       "severity": "warning",
       "path": "sample_hat.geometry.json",
       "pack": ""
+    },
+    {
+      "id": "PERSONA/702",
+      "slug": "piece-name-type-suffix-missing",
+      "severity": "error",
+      "path": "sample_hat.meta.json",
+      "pack": "",
+      "location": {
+        "field": "piece_name"
+      }
     }
   ]
 }

@@ -5,20 +5,10 @@ export default abstract class VanillaTextureExemptions {
         "textures/entity/npc/",
         "textures/entity/banner/",
         "textures/entity/horse/",
-        "textures/entity/horse/armor/",
         "textures/entity/zombie_villager/",
         "textures/entity/villager/",
         "textures/entity/zombie_villager2/professions/",
-        "textures/colormap/",
-        "textures/particle/",
-        "textures/misc/",
-        "textures/persona_thumbnails/",
-        "textures/ui/",
-        "textures/gui/",
         "textures/entity/shield_patterns/",
-        "textures/trims/",
-        "textures/map/",
-        "textures/models/",
     ];
     private static readonly FILES: readonly string[] = [
         "textures/blocks/glowing_obsidian",
@@ -118,19 +108,21 @@ export default abstract class VanillaTextureExemptions {
         "textures/items/light_block_13",
         "textures/items/light_block_14",
         "textures/items/light_block_15",
-        "textures/forcefield_atlas",
     ];
     private static readonly MIPMAP_SUFFIX_PATTERN = /_mipmap_?\d*$/;
     private static readonly COVERAGE_FOLDERS: readonly string[] = ["textures/blocks/", "textures/entity/", "textures/items/"];
 
-    static countsForCoverage(packRelativePathWithoutExtension: string): boolean {
+    static countsForCoverage(packRelativePathWithoutExtension: string, hasTextureSet: boolean): boolean {
         const lower = packRelativePathWithoutExtension.toLowerCase();
 
         if (!VanillaTextureExemptions.COVERAGE_FOLDERS.some((folder) => lower.startsWith(folder))) {
             return false;
         }
 
-        if (TextureSuffixes.hasSuffix(lower, TextureSuffixes.COMPANION) || VanillaTextureExemptions.MIPMAP_SUFFIX_PATTERN.test(lower)) {
+        if (
+            (!hasTextureSet && TextureSuffixes.hasSuffix(lower, TextureSuffixes.COMPANION)) ||
+            VanillaTextureExemptions.MIPMAP_SUFFIX_PATTERN.test(lower)
+        ) {
             return false;
         }
 

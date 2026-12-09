@@ -22,6 +22,21 @@ export default abstract class LinksToVanillaReportsVanillaReference {
             entity: "minecraft:zombie",
             expectedFields: ["description.identifier", "geometry.default", "textures.default"],
         },
+        {
+            name: "recipe item minecraft:stick is a vanilla item that recipes are expected to use",
+            geometry: "geometry.thing",
+            texture: "textures/entity/thing",
+            entity: "custom:thing",
+            recipeItem: "minecraft:stick",
+            expectedFields: [],
+        },
+        {
+            name: "textures/particle/particles is a vanilla texture that a pack cannot provide itself",
+            geometry: "geometry.thing",
+            texture: "textures/particle/particles",
+            entity: "custom:thing",
+            expectedFields: [],
+        },
     ];
 
     static excludedContentTypes(): readonly string[] {
@@ -29,7 +44,7 @@ export default abstract class LinksToVanillaReportsVanillaReference {
     }
 
     static run(entry: LinksToVanillaReportsVanillaReferenceCase): Promise<Finding[]> {
-        const files: FixtureFiles = {
+        const files: Record<string, FixtureFiles[string]> = {
             "BP/manifest.json": ModelFixture.behaviorManifest(),
             "BP/entities/thing.json": { format_version: "1.16.0", "minecraft:entity": { description: { identifier: "custom:thing" } } },
             "RP/manifest.json": ModelFixture.resourceManifest(),
@@ -49,8 +64,19 @@ export default abstract class LinksToVanillaReportsVanillaReference {
                 },
             },
         };
+        if (entry.recipeItem !== undefined) {
+            files["BP/recipes/thing.json"] = {
+                format_version: "1.12.0",
+                "minecraft:recipe_shapeless": {
+                    description: { identifier: "custom:thing_recipe" },
+                    ingredients: [{ item: entry.recipeItem }],
+                    result: { item: entry.recipeItem },
+                },
+            };
+        }
+
         const vanilla = {
-            files: { "textures/entity/zombie/zombie.png": "abc" },
+            files: { "textures/entity/zombie/zombie.png": "abc", "textures/particle/particles.png": "abc" },
             properties: {},
             definitionIds: { geometry: ["geometry.humanoid.custom"] },
         };

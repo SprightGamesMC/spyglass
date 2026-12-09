@@ -36,6 +36,23 @@ export default abstract class StoreThumbnailMissingReportsAbsentThumbnail {
             expectedIds: ["ART/105"],
             expectedPaths: [MarketplaceFixture.STORE_FOLDER],
         },
+        {
+            name: "companion thumbnail file in Store Art satisfies the store thumbnail requirement",
+            files: MarketplaceFixture.companionSubmission(),
+            contentType: "persona",
+            expectedIds: [],
+            expectedPaths: [],
+        },
+        {
+            name: "companion Store Art without a thumbnail file lacks the required store thumbnail",
+            files: MarketplaceFixture.without(
+                MarketplaceFixture.companionSubmission(),
+                MarketplaceFixture.storePath("ghost_thumbnail_0.png")
+            ),
+            contentType: "persona",
+            expectedIds: ["ART/105"],
+            expectedPaths: [MarketplaceFixture.STORE_FOLDER],
+        },
     ];
 
     static async run(entry: StoreThumbnailMissingReportsAbsentThumbnailCase): Promise<FindingSummary> {

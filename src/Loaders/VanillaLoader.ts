@@ -103,11 +103,17 @@ export default class VanillaLoader {
     }
 
     fileHash(packRelativePath: string): string | undefined {
-        return this.get().files[packRelativePath.toLowerCase()];
+        const files = this.get().files;
+        const key = packRelativePath.toLowerCase();
+
+        return Object.hasOwn(files, key) ? files[key] : undefined;
     }
 
     propertyHashes(packRelativePath: string): Readonly<Record<string, string>> | undefined {
-        return this.get().properties[packRelativePath.toLowerCase()];
+        const properties = this.get().properties;
+        const key = packRelativePath.toLowerCase();
+
+        return Object.hasOwn(properties, key) ? properties[key] : undefined;
     }
 
     private get(): VanillaData {

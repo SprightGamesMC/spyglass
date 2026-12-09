@@ -21,6 +21,21 @@ export default abstract class IdentifierInvalidReportsBadCharactersAndTrailingPe
             files: PersonaFixture.pieceFiles({ metaOverrides: { piece_name: "spright_hat." } }),
             expectedIds: ["PERSONA/205"],
         },
+        {
+            name: "companion spright:ghost is a namespace and a name separated by a colon",
+            files: PersonaFixture.companionFiles(),
+            expectedIds: [],
+        },
+        {
+            name: "companion ghost has no namespace",
+            files: PersonaFixture.companionFiles({ metaOverrides: { piece_name: "ghost" } }),
+            expectedIds: ["PERSONA/205"],
+        },
+        {
+            name: "companion Spright:Ghost has upper case letters",
+            files: PersonaFixture.companionFiles({ metaOverrides: { piece_name: "Spright:Ghost" } }),
+            expectedIds: ["PERSONA/205"],
+        },
     ];
 
     static run(entry: IdentifierInvalidReportsBadCharactersAndTrailingPeriodCase): Promise<Finding[]> {

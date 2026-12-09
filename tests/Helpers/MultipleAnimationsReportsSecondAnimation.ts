@@ -18,6 +18,13 @@ export default abstract class MultipleAnimationsReportsSecondAnimation {
             }),
             expectedIds: ["EMOTE/601"],
         },
+        {
+            name: "animation file with a string as a second animation value still has more than one animations key",
+            files: PersonaFixture.emoteFiles({
+                animation: PersonaFixture.emoteAnimation({ extraAnimations: { "animation.em_spright_other": "not an animation" } }),
+            }),
+            expectedIds: ["EMOTE/601"],
+        },
     ];
 
     static run(entry: MultipleAnimationsReportsSecondAnimationCase): Promise<Finding[]> {

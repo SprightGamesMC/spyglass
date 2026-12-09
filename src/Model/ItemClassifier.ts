@@ -110,7 +110,7 @@ export default abstract class ItemClassifier {
         }
 
         if (packType === PackItemLoader.PERSONA_PACK_TYPE) {
-            return ItemClassifier.classifyPersona(name, extension);
+            return ItemClassifier.classifyPersona(name, extension, firstFolder);
         }
 
         if (packType === PackItemLoader.SKIN_PACK_TYPE) {
@@ -161,7 +161,7 @@ export default abstract class ItemClassifier {
             return undefined;
         }
 
-        if (ItemClassifier.ROOT_NAMES[name] !== undefined) {
+        if (Object.hasOwn(ItemClassifier.ROOT_NAMES, name)) {
             return ItemClassifier.ROOT_NAMES[name];
         }
 
@@ -192,7 +192,7 @@ export default abstract class ItemClassifier {
         return extension === "json" ? "json_unknown" : "text";
     }
 
-    private static classifyPersona(name: string, extension: string): ItemKind {
+    private static classifyPersona(name: string, extension: string, firstFolder: string): ItemKind {
         if (name.endsWith(PersonaFormat.META_SUFFIX)) {
             return "persona_meta";
         }
@@ -203,6 +203,10 @@ export default abstract class ItemClassifier {
 
         if (name.endsWith(PersonaFormat.ANIMATION_SUFFIX)) {
             return "persona_animation";
+        }
+
+        if (extension === "json" && PersonaFormat.COMPANION_FOLDERS.includes(firstFolder)) {
+            return "persona_companion_file";
         }
 
         if (ItemClassifier.isImage(extension)) {
@@ -318,7 +322,9 @@ export default abstract class ItemClassifier {
         }
 
         if (packType === PackItemLoader.RESOURCE_PACK_TYPE) {
-            return ItemClassifier.RESOURCE_FOLDERS[firstFolder] ?? "json_unknown";
+            return Object.hasOwn(ItemClassifier.RESOURCE_FOLDERS, firstFolder)
+                ? ItemClassifier.RESOURCE_FOLDERS[firstFolder]
+                : "json_unknown";
         }
 
         return "json_unknown";
@@ -333,7 +339,7 @@ export default abstract class ItemClassifier {
             return ItemClassifier.classifyWorldgenJson(lowerPath);
         }
 
-        return ItemClassifier.BEHAVIOR_FOLDERS[firstFolder] ?? "json_unknown";
+        return Object.hasOwn(ItemClassifier.BEHAVIOR_FOLDERS, firstFolder) ? ItemClassifier.BEHAVIOR_FOLDERS[firstFolder] : "json_unknown";
     }
 
     private static classifyWorldgenJson(lowerPath: string): ItemKind {

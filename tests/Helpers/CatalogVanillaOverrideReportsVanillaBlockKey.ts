@@ -14,10 +14,10 @@ export default abstract class CatalogVanillaOverrideReportsVanillaBlockKey {
             expectedKeys: [],
         },
         {
-            name: "entry stone matches the defined block x:stone without its namespace",
+            name: "entry stone names the vanilla block even when the block x:stone is defined",
             catalog: { stone: { textures: "stone" } },
             definedBlocks: ["x:stone"],
-            expectedKeys: [],
+            expectedKeys: ["stone"],
         },
         {
             name: "entry minecraft:not_real is not a vanilla block name",

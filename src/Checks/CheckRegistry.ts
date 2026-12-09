@@ -5,6 +5,7 @@ import ArtChecks from "./Art/ArtChecks.js";
 import BlockChecks from "./Block/BlockChecks.js";
 import CheckIds from "./CheckIds.js";
 import ChunkChecks from "./Chunk/ChunkChecks.js";
+import CompanionChecks from "./Companion/CompanionChecks.js";
 import DefinitionChecks from "./Definition/DefinitionChecks.js";
 import EmoteChecks from "./Emote/EmoteChecks.js";
 import EntityChecks from "./Entity/EntityChecks.js";
@@ -54,6 +55,7 @@ export default abstract class CheckRegistry {
             ...SkinChecks.create(),
             ...PersonaChecks.create(),
             ...EmoteChecks.create(),
+            ...CompanionChecks.create(),
             ...MarketplaceChecks.create(),
             ...ArtChecks.create(),
             ...AddonChecks.create(),

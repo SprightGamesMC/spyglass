@@ -1,7 +1,8 @@
 import type { LinkCollection, LinkKind } from "../Types/CrossReferenceTypes.js";
 import type { JsonObject, JsonValue } from "../Types/LoaderTypes.js";
-import type { ContentItem, Pack } from "../Types/ModelTypes.js";
+import type { ContentItem, ItemKind, Pack } from "../Types/ModelTypes.js";
 import JsonKeys from "../Data/JsonKeys.js";
+import Namespaces from "../Data/Namespaces.js";
 import BlockSchema from "../Data/Schemas/BlockSchema.js";
 import EntitySchema from "../Data/Schemas/EntitySchema.js";
 import ItemSchema from "../Data/Schemas/ItemSchema.js";
@@ -18,11 +19,48 @@ export default class CrossReferenceCollector {
     private static readonly SOUND_EVENT_CONTAINER_KEYS: readonly string[] = ["events", "default"];
     private static readonly TAG_PREFIX = "#";
     private static readonly BLOCK_LINK_KIND: LinkKind = "item";
+    private static readonly COLLECTORS: Readonly<Partial<Record<ItemKind, (collector: CrossReferenceCollector) => void>>> = {
+        geometry: (collector) => collector.collectGeometry(),
+        entity_resource: (collector) => collector.collectClientEntity(),
+        attachable: (collector) => collector.collectAttachable(),
+        particle: (collector) => collector.collectParticle(),
+        item_texture: (collector) => collector.collectAtlas(),
+        terrain_texture: (collector) => collector.collectAtlas(),
+        flipbook_textures: (collector) => collector.collectFlipbook(),
+        ui: (collector) => collector.collectUi(),
+        texture_set: (collector) => collector.collectTextureSet(),
+        animation_resource: (collector) => collector.collectAnimations(),
+        animation_behavior: (collector) => collector.collectAnimations(),
+        animation_controller_resource: (collector) => collector.collectAnimationControllers(),
+        animation_controller_behavior: (collector) => collector.collectAnimationControllers(),
+        render_controller: (collector) => collector.defineKeys("render_controller", JsonLoader.get(collector.value, "render_controllers")),
+        sound_definitions: (collector) => collector.collectSoundDefinitions(),
+        sounds_json: (collector) => collector.collectSoundEvents(collector.value, ""),
+        entity_behavior: (collector) => collector.collectServerEntity(),
+        spawn_rule: (collector) =>
+            collector.reference(
+                "entity",
+                JsonLoader.get(collector.value, SpawnRuleSchema.ROOT_KEY, "description", "identifier"),
+                "description.identifier"
+            ),
+        item_behavior: (collector) =>
+            collector.define("item", JsonLoader.get(collector.value, ItemSchema.ROOT_KEY, "description", "identifier")),
+        block_behavior: (collector) =>
+            collector.define(
+                CrossReferenceCollector.BLOCK_LINK_KIND,
+                JsonLoader.get(collector.value, BlockSchema.ROOT_KEY, "description", "identifier")
+            ),
+        recipe: (collector) => collector.collectRecipe(collector.value, ""),
+    };
 
     private readonly pack: Pack;
     private readonly item: ContentItem;
     private readonly value: JsonValue | undefined;
     private readonly output: LinkCollection;
+
+    static collects(kind: ItemKind): boolean {
+        return Object.hasOwn(CrossReferenceCollector.COLLECTORS, kind);
+    }
 
     constructor(pack: Pack, item: ContentItem, value: JsonValue | undefined, output: LinkCollection) {
         this.pack = pack;
@@ -32,56 +70,7 @@ export default class CrossReferenceCollector {
     }
 
     collect(): void {
-        switch (this.item.kind) {
-            case "geometry":
-                return this.collectGeometry();
-            case "entity_resource":
-                return this.collectClientEntity();
-            case "attachable":
-                return this.collectAttachable();
-            case "particle":
-                return this.collectParticle();
-            case "item_texture":
-            case "terrain_texture":
-                return this.collectAtlas();
-            case "flipbook_textures":
-                return this.collectFlipbook();
-            case "ui":
-                return this.collectUi();
-            case "texture_set":
-                return this.collectTextureSet();
-            case "animation_resource":
-            case "animation_behavior":
-                return this.collectAnimations();
-            case "animation_controller_resource":
-            case "animation_controller_behavior":
-                return this.collectAnimationControllers();
-            case "render_controller":
-                return this.defineKeys("render_controller", JsonLoader.get(this.value, "render_controllers"));
-            case "sound_definitions":
-                return this.collectSoundDefinitions();
-            case "sounds_json":
-                return this.collectSoundEvents(this.value, "");
-            case "entity_behavior":
-                return this.collectServerEntity();
-            case "spawn_rule":
-                return this.reference(
-                    "entity",
-                    JsonLoader.get(this.value, SpawnRuleSchema.ROOT_KEY, "description", "identifier"),
-                    "description.identifier"
-                );
-            case "item_behavior":
-                return this.define("item", JsonLoader.get(this.value, ItemSchema.ROOT_KEY, "description", "identifier"));
-            case "block_behavior":
-                return this.define(
-                    CrossReferenceCollector.BLOCK_LINK_KIND,
-                    JsonLoader.get(this.value, BlockSchema.ROOT_KEY, "description", "identifier")
-                );
-            case "recipe":
-                return this.collectRecipe(this.value, "");
-            default:
-                return;
-        }
+        CrossReferenceCollector.COLLECTORS[this.item.kind]?.(this);
     }
 
     private collectGeometry(): void {
@@ -378,8 +367,9 @@ export default class CrossReferenceCollector {
 
         const parts = id.split(":");
         const withoutData = parts.length > 2 ? parts.slice(0, 2).join(":") : id;
+        const namespaced = parts.length === 1 ? Namespaces.VANILLA + id : withoutData;
 
-        this.reference("item", withoutData, field);
+        this.reference("item", namespaced, field);
     }
 
     private collectTexturePathStrings(value: JsonValue | undefined, field: string): void {

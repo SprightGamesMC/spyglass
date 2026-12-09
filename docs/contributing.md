@@ -15,6 +15,9 @@ npm run test:unit run the unit tests without building
 npm run build     compile to dist/
 npm run vanilla   rebuild src/Data/VanillaHashes.json from the newest samples release tag
 npm run vanilla:check   exit 1 when a newer samples release tag exists
+npm run words -- --export <file>   write the LANG/701 to 703 word lists to a JSON file outside the repository
+npm run words -- --import <file>   rebuild src/Data/ProfanityWords.ts and SensitiveTopicWords.ts from that file
+npm run words -- --check <folder>   list every word list match in the .lang files of a vanilla data folder
 ```
 
 `.nvmrc` contains the Node version used for development and CI. CI runs `lint`, `test`, and a dry run of `npm pack` on pull requests to `main` and on every push to `main`, on Node 22 and 24, on Linux and Windows. Never edit `dist/`.
@@ -67,7 +70,7 @@ A check is removed only when the game no longer has the thing it checks. Delete 
 - One uppercase word, full spelling.
 - Rough size 5 to 40 checks. Over 40, split by subject. Never renumber.
 - Rules every definition file shares, such as `format_version`, schema, and the `minecraft:` namespace, are in `DEFINITION`. A group named after one file type contains only rules specific to that type. The expected version per file type is data in `DefinitionLimits.ts`, not a separate check.
-- Severity is fixed. No option changes it. `--fail-on` decides, and its default does not change with layout.
+- Each check has one default severity. No layout or content type changes it. Only `--severity` and the `severity` config key override it. `--fail-on` decides the exit code, and its default does not change with layout.
 - Config comes from the working directory or `--config` only, never from the content under validation.
 
 ## Conventions test

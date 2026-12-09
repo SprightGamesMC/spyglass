@@ -21,7 +21,7 @@ A check that does not match its doc is a bug in whichever one is wrong.
 ## Fixed rules
 
 - One class per check, one unit test each with a pass and a fail case.
-- IDs never change. Thresholds in `<Group>Limits.ts`. Severity fixed per check.
+- IDs never change. Thresholds in `<Group>Limits.ts`. Default severity fixed per check, changed only by `--severity` or the config.
 - No comments in `src/` or `tests/`. No `console.log`. No `else` after return.
 - Nothing in `src/`, `tests/`, or `docs/` contains the name of another tool, project, or company. Only Minecraft data.
 - No figurative language anywhere. Names, messages, docs, and test case names use literal words. Minecraft terms are the exception.

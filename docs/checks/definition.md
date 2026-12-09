@@ -68,7 +68,7 @@ Fix: add missing required fields, correct value types, replace values that are n
 
 The `format_version` is older than the expected version for the file type. Two comparison rules exist.
 
-Release rules apply where the expected version is the current release or a version read from vanilla data. The version counts as older when the major number is lower, when the minor number is below the expected minor minus 1, or when the patch number is lower. The previous minor is allowed.
+Release rules apply where the expected version is the current release or a version read from vanilla data. The version counts as older when it is lower than the previous minor of the expected version with patch 0. The major and minor of the expected version and the previous minor are allowed with any patch number. Minor versions that were never released are skipped when finding the previous minor, as in MANIFEST/502.
 
 Exact rules apply where the expected version is fixed, and where the file type has a lowest version only. Any version lower than the expected version is reported.
 

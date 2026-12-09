@@ -19,6 +19,12 @@ export default abstract class LocKeyMissingReportsKeyAbsentFromEnglishLang {
             expectedIds: ["SKIN/102", "SKIN/102", "SKIN/102"],
             expectedPaths: [SkinPackFixture.SKINS_JSON_PATH, SkinPackFixture.SKINS_JSON_PATH, SkinPackFixture.SKINS_JSON_PATH],
         },
+        {
+            name: "keys in en_us.lang do not count because the file name must be exactly en_US.lang",
+            langFiles: { "en_us.lang": SkinPackFixture.DEFAULT_LANG },
+            expectedIds: ["SKIN/102", "SKIN/102", "SKIN/102"],
+            expectedPaths: [SkinPackFixture.SKINS_JSON_PATH, SkinPackFixture.SKINS_JSON_PATH, SkinPackFixture.SKINS_JSON_PATH],
+        },
     ];
 
     static run(entry: LocKeyMissingReportsKeyAbsentFromEnglishLangCase): Promise<FindingSummary> {

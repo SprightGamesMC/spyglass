@@ -1,5 +1,6 @@
 import type Check from "../Check.js";
 import type { CheckGroup } from "../../Types/CheckTypes.js";
+import AddOnTermMisspelled from "./AddOnTermMisspelled.js";
 import BehaviorPackMissing from "./BehaviorPackMissing.js";
 import BpToRpDependencyMismatch from "./BpToRpDependencyMismatch.js";
 import BpToRpDependencyMissing from "./BpToRpDependencyMissing.js";
@@ -13,6 +14,7 @@ import FileDirectlyInTypeFolder from "./FileDirectlyInTypeFolder.js";
 import IdentifierFormInvalid from "./IdentifierFormInvalid.js";
 import IdentifierNotNamespaced from "./IdentifierNotNamespaced.js";
 import MaterialIdentifierInvalid from "./MaterialIdentifierInvalid.js";
+import ModTermInText from "./ModTermInText.js";
 import MultipleBehaviorPacks from "./MultipleBehaviorPacks.js";
 import MultipleBpToRpDependencies from "./MultipleBpToRpDependencies.js";
 import MultipleResourcePacks from "./MultipleResourcePacks.js";
@@ -69,6 +71,8 @@ export default abstract class AddonChecks {
     static readonly WORLD_IMPACTING_COMMAND = 703;
     static readonly VANILLA_DIMENSION_CHUNK_DATA = 704;
     static readonly CATALOG_VANILLA_OVERRIDE = 705;
+    static readonly MOD_TERM_IN_TEXT = 706;
+    static readonly ADD_ON_TERM_MISSPELLED = 707;
 
     static create(): Check[] {
         return [
@@ -105,6 +109,8 @@ export default abstract class AddonChecks {
             new UiNotAllowed(),
             new WorldImpactingCommand(),
             new VanillaDimensionChunkData(),
+            new ModTermInText(),
+            new AddOnTermMisspelled(),
         ];
     }
 }

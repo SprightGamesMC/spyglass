@@ -28,10 +28,17 @@ export default abstract class DefinitionFormatVersionBelowExpectedReportsOlderVe
             expectFinding: true,
         },
         {
-            name: "item 10.30.10 has a lower patch than the current release",
+            name: "item 10.30.10 has a lower patch in the current minor which is allowed",
             path: "BP/items/a.json",
             rootKey: "minecraft:item",
             formatVersion: "10.30.10",
+            expectFinding: false,
+        },
+        {
+            name: "item 10.28.90 is below the previous minor with any patch",
+            path: "BP/items/a.json",
+            rootKey: "minecraft:item",
+            formatVersion: "10.28.90",
             expectFinding: true,
         },
         {
@@ -63,11 +70,11 @@ export default abstract class DefinitionFormatVersionBelowExpectedReportsOlderVe
             expectFinding: false,
         },
         {
-            name: "fog 10.28.10 has a lower patch than the version read from vanilla data",
+            name: "fog 10.28.10 has a lower patch in the minor of the version read from vanilla data which is allowed",
             path: "RP/fogs/a.json",
             rootKey: "minecraft:fog_settings",
             formatVersion: "10.28.10",
-            expectFinding: true,
+            expectFinding: false,
         },
         {
             name: "fog 10.16.100 is more than one minor below the version read from vanilla data",

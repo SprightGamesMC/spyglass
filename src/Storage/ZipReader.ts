@@ -72,7 +72,7 @@ export default class ZipReader {
         }
 
         if (entry.compressionMethod === ZipReader.COMPRESSION_DEFLATE) {
-            const inflated = zlib.inflateRawSync(compressed);
+            const inflated = zlib.inflateRawSync(compressed, { maxOutputLength: Math.max(entry.uncompressedSize, 1) });
 
             return new Uint8Array(inflated.buffer, inflated.byteOffset, inflated.byteLength);
         }

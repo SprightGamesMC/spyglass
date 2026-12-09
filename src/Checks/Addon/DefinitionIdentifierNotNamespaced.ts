@@ -36,6 +36,7 @@ export default class DefinitionIdentifierNotNamespaced extends Check {
     static readonly DESCRIPTION_KEY = "description";
     static readonly CATEGORIES_KEY = "categories";
     static readonly NAME_KEY = "name";
+    static readonly PARTICLE_ROOT_KEY = "particle_effect";
 
     readonly definition: CheckDefinition = {
         group: AddonChecks.GROUP,
@@ -54,7 +55,7 @@ export default class DefinitionIdentifierNotNamespaced extends Check {
         }
 
         for (const [key, value] of Object.entries(root)) {
-            if (!key.startsWith(Namespaces.VANILLA) || !JsonLoader.isObject(value)) {
+            if (!DefinitionIdentifierNotNamespaced.isDefinitionRootKey(key) || !JsonLoader.isObject(value)) {
                 continue;
             }
 
@@ -62,6 +63,10 @@ export default class DefinitionIdentifierNotNamespaced extends Check {
         }
 
         return found;
+    }
+
+    private static isDefinitionRootKey(key: string): boolean {
+        return key.startsWith(Namespaces.VANILLA) || key === DefinitionIdentifierNotNamespaced.PARTICLE_ROOT_KEY;
     }
 
     private static identifiersUnder(key: string, value: JsonObject): FoundIdentifier[] {

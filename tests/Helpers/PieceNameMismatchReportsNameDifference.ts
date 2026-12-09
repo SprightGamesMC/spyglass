@@ -28,6 +28,17 @@ export default abstract class PieceNameMismatchReportsNameDifference {
             expectedIds: ["PERSONA/203"],
             expectedPaths: [PersonaFixture.metaPath("other_name")],
         },
+        {
+            name: "companion piece_name spright:ghost without the namespace equals the meta file name ghost",
+            files: PersonaFixture.companionFiles(),
+            expectedIds: [],
+        },
+        {
+            name: "companion meta file other_name.meta.json differs from piece_name spright:ghost without the namespace",
+            files: PersonaFixture.companionFiles({ metaName: "other_name" }),
+            expectedIds: ["PERSONA/203"],
+            expectedPaths: [PersonaFixture.metaPath("other_name")],
+        },
     ];
 
     static run(entry: PieceNameMismatchReportsNameDifferenceCase): Promise<FindingSummary> {

@@ -40,7 +40,7 @@ export default class GeometryVariantMissing extends Check {
 
     private static provides(source: PersonaSourceEntry, variant: GeometryVariant): boolean {
         return (
-            GeometryVariantMissing.matches(source, "body_size", variant.bodySize) &&
+            PersonaLoader.string(source.entry, "body_size") === variant.bodySize &&
             GeometryVariantMissing.matches(source, "arm_size", variant.armSize) &&
             GeometryVariantMissing.matches(source, "side", variant.side)
         );

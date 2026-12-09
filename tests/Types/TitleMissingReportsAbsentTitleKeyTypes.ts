@@ -1,3 +1,3 @@
 import type { PersonaCase } from "./Core/PersonaFixtureTypes.js";
 
-export type TitleMissingReportsAbsentTitleKeyCase = PersonaCase;
+export type TitleMissingReportsAbsentTitleKeyCase = PersonaCase & { readonly unreadable?: readonly string[] };

@@ -24,6 +24,13 @@ export default abstract class GeometryVariantMissingReportsMissingVariants {
             expectedIds: PersonaFixture.repeat("PERSONA/105", 2),
         },
         {
+            name: "persona_head with one entry and no body_size provides no body size",
+            files: PersonaFixture.pieceFiles({
+                metaOverrides: { geometry_sources: [{ geometry: "geometry.spright_hat.tall" }] },
+            }),
+            expectedIds: PersonaFixture.repeat("PERSONA/105", 4),
+        },
+        {
             name: "persona_arms with every body size and no arm_size or side counts as covering all variants",
             files: PersonaFixture.pieceFiles({
                 metaOverrides: {

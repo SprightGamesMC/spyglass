@@ -1,5 +1,6 @@
 import type { CheckContext, CheckDefinition, Finding } from "../../Types/CheckTypes.js";
 import type { SkinPackDefinition } from "../../Types/SkinTypes.js";
+import LanguageCatalogReader from "../../Loaders/LanguageCatalogReader.js";
 import SkinPackLoader from "../../Loaders/SkinPackLoader.js";
 import PathUtilities from "../../Storage/PathUtilities.js";
 import Check from "../Check.js";
@@ -16,8 +17,8 @@ export default class LocKeyMissing extends Check {
     };
 
     private static async readEnglishKeys(context: CheckContext, definition: SkinPackDefinition): Promise<Set<string>> {
-        const item = SkinPackLoader.langItems(definition.pack).find(
-            (candidate) => PathUtilities.fileName(candidate.packPath).toLowerCase() === SkinLimits.ENGLISH_LANG_FILE.toLowerCase()
+        const item = (await LanguageCatalogReader.read(context, definition.pack)).langFiles.find(
+            (candidate) => PathUtilities.fileName(candidate.packPath) === SkinLimits.ENGLISH_LANG_FILE
         );
 
         if (item === undefined) {

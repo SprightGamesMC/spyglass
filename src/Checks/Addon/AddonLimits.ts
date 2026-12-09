@@ -1,3 +1,5 @@
+import LangLimits from "../Lang/LangLimits.js";
+
 export default abstract class AddonLimits {
     static readonly SIZE_LIMIT_MEGABYTES = 25;
     static readonly SIZE_LIMIT_BYTES = AddonLimits.SIZE_LIMIT_MEGABYTES * 1_000_000;
@@ -118,4 +120,8 @@ export default abstract class AddonLimits {
         sounds: ["sound_definitions.json", "sounds.json", "music_definitions.json"],
     };
     static readonly CATALOG_KEY_TOKEN_MINIMUM_COUNT = 3;
+    static readonly ENGLISH_LANG_PREFIX = "en_";
+    static readonly MOD_TERMS: readonly string[] = ["mod", "mods", "modded", "modding", "modification", "modifications"];
+    static readonly ADD_ON_TERM = new RegExp(LangLimits.WORD_START + "add-?ons?" + LangLimits.WORD_END, "giu");
+    static readonly ADD_ON_ALLOWED_FORMS: readonly string[] = ["Add-On", "Add-Ons"];
 }

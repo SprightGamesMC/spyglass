@@ -5,10 +5,45 @@
   "passed": false,
   "counts": {
     "error": 1,
-    "warning": 2791,
+    "warning": 2798,
     "recommendation": 0
   },
   "findings": [
+    {
+      "id": "TEXTUREPACK/301",
+      "slug": "vanilla-texture-not-overridden",
+      "severity": "warning"
+    },
+    {
+      "id": "TEXTUREPACK/301",
+      "slug": "vanilla-texture-not-overridden",
+      "severity": "warning"
+    },
+    {
+      "id": "TEXTUREPACK/301",
+      "slug": "vanilla-texture-not-overridden",
+      "severity": "warning"
+    },
+    {
+      "id": "TEXTUREPACK/301",
+      "slug": "vanilla-texture-not-overridden",
+      "severity": "warning"
+    },
+    {
+      "id": "TEXTUREPACK/301",
+      "slug": "vanilla-texture-not-overridden",
+      "severity": "warning"
+    },
+    {
+      "id": "TEXTUREPACK/301",
+      "slug": "vanilla-texture-not-overridden",
+      "severity": "warning"
+    },
+    {
+      "id": "TEXTUREPACK/301",
+      "slug": "vanilla-texture-not-overridden",
+      "severity": "warning"
+    },
     {
       "id": "TEXTUREPACK/301",
       "slug": "vanilla-texture-not-overridden",

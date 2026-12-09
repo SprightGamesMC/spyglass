@@ -8,6 +8,7 @@ import MinEngineVersionsDiffer from "./MinEngineVersionsDiffer.js";
 import PackFolderAcronymMismatch from "./PackFolderAcronymMismatch.js";
 import PackFolderCountInvalid from "./PackFolderCountInvalid.js";
 import PackFolderNameInvalid from "./PackFolderNameInvalid.js";
+import PackFolderNameTooLong from "./PackFolderNameTooLong.js";
 import PackNotReferenced from "./PackNotReferenced.js";
 import PackVersionsDiffer from "./PackVersionsDiffer.js";
 import PersonaFolderMissing from "./PersonaFolderMissing.js";
@@ -38,6 +39,7 @@ export default abstract class MarketplaceChecks {
     static readonly WORLD_PACK_REFERENCE_MISMATCH = 208;
     static readonly PACK_FOLDER_COUNT_INVALID = 209;
     static readonly PACK_NOT_REFERENCED = 301;
+    static readonly PACK_FOLDER_NAME_TOO_LONG = 401;
     static readonly ARCHIVE_FOLDER_NOT_ALLOWED = 701;
 
     static create(): Check[] {
@@ -59,6 +61,7 @@ export default abstract class MarketplaceChecks {
             new WorldPackReferenceMismatch(),
             new PackFolderCountInvalid(),
             new PackNotReferenced(),
+            new PackFolderNameTooLong(),
             new ArchiveFolderNotAllowed(),
         ];
     }

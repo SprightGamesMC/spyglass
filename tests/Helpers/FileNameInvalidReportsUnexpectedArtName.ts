@@ -60,6 +60,26 @@ export default abstract class FileNameInvalidReportsUnexpectedArtName {
             expectedIds: ["ART/201"],
             expectedPaths: [FileNameInvalidReportsUnexpectedArtName.UPPER_EMOTE_THUMBNAIL],
         },
+        {
+            name: "companion store and marketing art and animation GIFs use expected names",
+            files: MarketplaceFixture.companionSubmission(),
+            contentType: "persona",
+            expectedIds: [],
+            expectedPaths: [],
+        },
+        {
+            name: "companion thumbnail ghost_Thumbnail_0.png uses an upper case T",
+            files: {
+                ...MarketplaceFixture.without(
+                    MarketplaceFixture.companionSubmission(),
+                    MarketplaceFixture.storePath("ghost_thumbnail_0.png")
+                ),
+                [MarketplaceFixture.storePath("ghost_Thumbnail_0.png")]: MarketplaceFixture.PREVIEW_GIF,
+            },
+            contentType: "persona",
+            expectedIds: ["ART/201"],
+            expectedPaths: [MarketplaceFixture.storePath("ghost_Thumbnail_0.png")],
+        },
     ];
 
     static async run(entry: FileNameInvalidReportsUnexpectedArtNameCase): Promise<FindingSummary> {

@@ -41,6 +41,8 @@ Runs for: addon. Every layout.
 | ADDON/703 | world-impacting-command | warning | Command changes global world state |
 | ADDON/704 | vanilla-dimension-chunk-data | error | World data contains chunks for a vanilla dimension |
 | ADDON/705 | catalog-vanilla-override | error | blocks.json entry overrides a vanilla block |
+| ADDON/706 | mod-term-in-text | warning | English .lang value uses the word mod, modded, or modification |
+| ADDON/707 | add-on-term-misspelled | error | English .lang value writes Add-On in another form |
 
 Namespaced means that splitting the name on underscore gives at least two tokens and the first two tokens each have 2 or more characters, as in `creatorshortname_projectshortname`. Unique form means two or more letters or digits, an underscore, then two or more letters or digits. The two accepted folder layouts are described in [Notes](#notes).
 
@@ -116,7 +118,7 @@ Fix: rename it so the part after the prefix starts with `creatorshortname_projec
 
 ## ADDON/207 definition-identifier-not-namespaced
 
-The part before the colon in a definition `identifier` is not namespaced. Every definition type with an identifier field is checked: entity, item, block, recipe, attachable, particle, spawn rule, feature, feature rule, biome, client biome, fog, camera preset, block culling rule, jigsaw structure, template pool, structure set, processor list, and aim assist preset and category.
+The part before the colon in a definition `identifier` is not namespaced. Every definition type with an identifier field is checked: entity, item, block, recipe, attachable, particle, spawn rule, feature, feature rule, biome, client biome, fog, camera preset, block culling rule, jigsaw structure, template pool, structure set, processor list, and aim assist preset and category. The identifier is read under every root key that starts with `minecraft:` and under the `particle_effect` root key of particle files.
 
 Fix: change the namespace to `creatorshortname_projectshortname` and update every reference.
 
@@ -263,11 +265,23 @@ Fix: remove the vanilla dimension chunk data, keeping only chunks for custom dim
 
 ## ADDON/705 catalog-vanilla-override
 
-A top level key in `blocks.json` names a vanilla block, so the entry replaces the textures or sounds of that block. A key is a vanilla block when it matches a vanilla `blocks.json` key, with or without the `minecraft:` prefix. A key that matches a block defined in the behavior pack is not reported. For other content types the same condition is BLOCK/601, a recommendation.
+A top level key in `blocks.json` names a vanilla block, so the entry replaces the textures or sounds of that block. A key is a vanilla block when it matches a vanilla `blocks.json` key, with or without the `minecraft:` prefix. A key that equals the identifier of a block defined in a behavior pack is not reported. A key that equals that identifier without its namespace, such as `dirt` for `spright_cave:dirt`, is still reported, because a key without a namespace names the vanilla block. For other content types the same condition is BLOCK/601, a recommendation.
 
 Entries in `sound_definitions.json`, `terrain_texture.json`, `item_texture.json`, and `flipbook_textures.json` are covered by ADDON/210 instead: a vanilla id is never namespaced, so ADDON/210 already reports it as an error.
 
 Fix: remove the entry, or rename it to your own namespaced block identifier and define that block.
+
+## ADDON/706 mod-term-in-text
+
+The value of a `.lang` entry in an English file uses one of the words `mod`, `mods`, `modded`, `modding`, `modification`, or `modifications`. An add-on offer may not use these words. English files are the `.lang` files in `texts` whose name starts with `en_`. Other languages are skipped, because `mod` is a normal word in some of them. Matching ignores case and is by whole word, as in LANG/701, so `model` and `modify` are not reported. Keys are not checked, only values. One finding per entry. A warning, because an official adaptation of a Java mod may use the word with approval.
+
+Fix: reword the value, for example with `Add-On`.
+
+## ADDON/707 add-on-term-misspelled
+
+The value of a `.lang` entry in an English file writes the word `Add-On` in a form other than `Add-On` or `Add-Ons`, such as `addon`, `Addons`, `add-on`, or `Add-on`. The word is found as a whole word, ignoring case and with or without the hyphen. Two separate words such as `add on` are not reported, because they are also a normal English verb. English files and keys are handled as in ADDON/706. One finding per entry.
+
+Fix: write `Add-On`, or `Add-Ons` for the plural.
 
 ## Notes
 

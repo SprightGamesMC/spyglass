@@ -1,3 +1,4 @@
+import type { LinkKind } from "../../Types/CrossReferenceTypes.js";
 import type { ItemKind, PackType } from "../../Types/ModelTypes.js";
 import TextureSuffixes from "../../Data/TextureSuffixes.js";
 import ModelBuilder from "../../Model/ModelBuilder.js";
@@ -7,6 +8,14 @@ export default abstract class PackLimits {
     static readonly SIZE_LIMIT_BYTES = PackLimits.SIZE_LIMIT_MEGABYTES * 1_000_000;
     static readonly FILE_COUNT_LIMIT = 10000;
     static readonly FILE_OUTSIDE_PACK_FINDING_LIMIT = 5;
+    static readonly VANILLA_LINK_EXEMPT_KINDS: readonly LinkKind[] = ["item"];
+    static readonly VANILLA_LINK_EXEMPT_IDS: readonly string[] = [
+        "textures/misc/enchanted_item_glint",
+        "textures/misc/enchanted_actor_glint",
+        "controller.render.default",
+        "controller.render.item_default",
+        "textures/particle/particles",
+    ];
     static readonly MANIFEST_NAME = ModelBuilder.MANIFEST_NAME;
     static readonly SINGLE_PACK_FOLDERS: readonly string[] = ["skin_pack", "persona", "world_template"];
     static readonly PACK_CONTAINER_FOLDERS: readonly string[] = ModelBuilder.PACK_CONTAINER_FOLDERS.filter(

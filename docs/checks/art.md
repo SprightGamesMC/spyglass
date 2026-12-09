@@ -31,12 +31,14 @@ Runs for: addon, world, skin, texture, persona. Marketplace layout only.
 | ART/210 | marketing-art-size-invalid | error | Marketing Art file is not 1920 by 1080 |
 | ART/211 | marketing-art-dpi-invalid | error | Marketing Art file is not 300 DPI |
 | ART/212 | persona-art-format-invalid | error | Persona thumbnail or approval sheet is not PNG, or preview is not GIF |
-| ART/213 | approval-sheet-size-invalid | error | Approval sheet is not 5120 by 1600 |
+| ART/213 | approval-sheet-size-invalid | error | Approval sheet is not 5120 by 1600, or 1632 by 1772 for a companion |
 | ART/214 | persona-thumbnail-not-transparent | error | Persona thumbnail has no alpha channel |
 | ART/401 | marketing-screenshots-too-few | error | Fewer than 5 marketing screenshots |
 | ART/402 | store-screenshot-count-invalid | error | Store screenshot count is not exactly 5 |
 
 In file names, `name` is the content name in lower case, `Name` is the content name in PascalCase, and `<id>` is the piece identifier as written in the persona or emote meta.
+
+The endings `_Walking`, `_Running`, `_Swimming`, and `_Crouching` mark walk cycle GIFs for a persona piece only. For an emote, every GIF in `Marketing Art` is the `<id>.gif` preview, so an emote with the id `em_victory_running` has the preview `em_victory_running.gif`.
 
 ## ART/101 marketing-art-folder-missing
 
@@ -64,7 +66,7 @@ Fix: add the partner art file with the expected name.
 
 ## ART/105 store-thumbnail-missing
 
-`Store Art` has no thumbnail. For addon, world, texture, and skin the file is `name_Thumbnail_0.jpg`, for a persona piece `<id>_Thumbnail_0.png`, and for an emote `<id>_thumbnail_0.png`. Runs for every content type.
+`Store Art` has no thumbnail. For addon, world, texture, and skin the file is `name_Thumbnail_0.jpg`, for a persona piece `<id>_Thumbnail_0.png`, for an emote `<id>_thumbnail_0.png`, and for a companion `<name>_thumbnail_0.png`. Runs for every content type.
 
 Fix: add the thumbnail with the expected name for your content type.
 
@@ -88,7 +90,7 @@ Fix: add the approval sheet with the expected name.
 
 ## ART/109 preview-gif-missing
 
-A required preview GIF is absent from `Marketing Art`. A persona piece needs `<id>_Walking.gif`, `<id>_Running.gif`, `<id>_Swimming.gif`, and `<id>_Crouching.gif`. An emote needs `<id>.gif`. One finding per missing file. Persona and emote only.
+A required preview GIF is absent from `Marketing Art`. A persona piece needs `<id>_Walking.gif`, `<id>_Running.gif`, `<id>_Swimming.gif`, and `<id>_Crouching.gif`. An emote needs `<id>.gif`. A companion needs `animations/default.gif`, `animations/idle.gif`, `animations/hide.gif`, and `animations/show.gif`. One finding per missing file. Persona and emote only.
 
 Fix: add every missing GIF with the expected name.
 
@@ -114,11 +116,13 @@ Persona piece, in `Store Art`: `<id>_Thumbnail_0.png`. In `Marketing Art`: `<id>
 
 Emote, in `Store Art`: `<id>_thumbnail_0.png`. In `Marketing Art`: `<id>.gif`, `<id>_SideLoad.mcpack`, `<id>_BlockbenchProject.bbmodel`.
 
+Companion, in `Store Art`: `<name>_thumbnail_0.png`. In `Marketing Art`: `<name>_ApprovalSheet.png`, `<name>_SideLoad.mcpack`, `<name>_BlockbenchProject.bbmodel`, and one `<animation>.gif` in `animations/` for each animation. `<name>` is the companion identifier without the namespace, with lower case letters, digits, and underscore only.
+
 Fix: rename the file to an expected name, or remove it from the folder.
 
 ## ART/202 name-prefix-mismatch
 
-Art files with a recognized role do not share one content name prefix. The prefix of a file is the part of its name before the role suffix. The reference prefix for `Marketing Art` is the prefix of the key art file, or, when there is no key art file, the prefix used by the most `Marketing Art` files. Every `Marketing Art` file must use that prefix and every `Store Art` file its lower case form. When there are no `Marketing Art` files, the reference prefix is the prefix used by the most `Store Art` files. For persona and emote the reference prefix is `<id>`, with no case change.
+Art files with a recognized role do not share one content name prefix. The prefix of a file is the part of its name before the role suffix. The reference prefix for `Marketing Art` is the prefix of the key art file, or, when there is no key art file, the prefix used by the most `Marketing Art` files. Every `Marketing Art` file must use that prefix and every `Store Art` file its lower case form. When there are no `Marketing Art` files, the reference prefix is the prefix used by the most `Store Art` files. For persona and emote the reference prefix is `<id>`, with no case change. For a companion it is the identifier without the namespace, and the GIFs in `Marketing Art/animations/` are not compared.
 
 Fix: rename the files so they all share the reference prefix.
 
@@ -184,9 +188,9 @@ Fix: export the thumbnail and approval sheet as PNG and the previews as GIF, wit
 
 ## ART/213 approval-sheet-size-invalid
 
-The persona approval sheet is not 5120 by 1600 pixels. Persona pieces only, not emotes.
+The persona approval sheet is not 5120 by 1600 pixels, or for a companion not 1632 by 1772 pixels. Persona pieces and companions only, not emotes.
 
-Fix: export the approval sheet again at 5120 by 1600.
+Fix: export the approval sheet again at the required size.
 
 ## ART/214 persona-thumbnail-not-transparent
 

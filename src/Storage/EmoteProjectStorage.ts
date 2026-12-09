@@ -1,6 +1,8 @@
 import type { JsonObject, JsonValue } from "../Types/LoaderTypes.js";
 import type { FileEntry, Storage } from "../Types/StorageTypes.js";
+import EmoteLimits from "../Checks/Emote/EmoteLimits.js";
 import UsageError from "../Errors/UsageError.js";
+import EmoteAnimationLoader from "../Loaders/EmoteAnimationLoader.js";
 import JsonLoader from "../Loaders/JsonLoader.js";
 import PersonaFormat from "../Loaders/PersonaFormat.js";
 import PathUtilities from "./PathUtilities.js";
@@ -8,19 +10,16 @@ import PathUtilities from "./PathUtilities.js";
 export default class EmoteProjectStorage implements Storage {
     private static readonly PROJECT_EXTENSION = "bbmodel";
     private static readonly EMOTE_MODEL_FORMAT = "bedrock_emote";
-    private static readonly IDENTIFIER_PREFIX = "em_";
     private static readonly DEFAULT_IDENTIFIER = "unknown";
     private static readonly DEFAULT_PACK_UUID = "00000000-0000-4000-8000-000000000000";
-    private static readonly ANIMATION_FORMAT_VERSION = "1.8.0";
     private static readonly CATMULLROM_INTERPOLATION = "catmullrom";
     private static readonly STEP_INTERPOLATION = "step";
-    private static readonly CHANNELS: readonly string[] = ["rotation", "position", "scale"];
     private static readonly AXES: readonly string[] = ["x", "y", "z"];
-    private static readonly LOOP_VALUES: Readonly<Record<string, JsonValue>> = { loop: true, hold: "hold_on_last_frame" };
+    private static readonly LOOP_VALUES: Readonly<Record<string, JsonValue>> = { loop: true, hold: EmoteLimits.LOOP_HOLD_VALUE };
     private static readonly LANG_FIELDS: Readonly<Record<string, string>> = {
-        "persona.offer.title": "persona_emote_display_name",
-        "persona.emote.chat_message": "persona_emote_chat_message",
-        "persona.emote.easter_egg": "persona_emote_chat_easter_egg",
+        [EmoteLimits.TITLE_KEY]: "persona_emote_display_name",
+        [EmoteLimits.CHAT_MESSAGE_KEY]: "persona_emote_chat_message",
+        [EmoteLimits.EASTER_EGG_KEY]: "persona_emote_chat_easter_egg",
     };
 
     private readonly files: ReadonlyMap<string, Uint8Array>;
@@ -54,7 +53,7 @@ export default class EmoteProjectStorage implements Storage {
         const value = project.model_identifier;
         const name = typeof value === "string" && value !== "" ? value : EmoteProjectStorage.DEFAULT_IDENTIFIER;
 
-        return name.startsWith(EmoteProjectStorage.IDENTIFIER_PREFIX) ? name : EmoteProjectStorage.IDENTIFIER_PREFIX + name;
+        return name.startsWith(EmoteLimits.IDENTIFIER_PREFIX) ? name : EmoteLimits.IDENTIFIER_PREFIX + name;
     }
 
     private static firstAnimation(project: JsonObject): JsonObject | undefined {
@@ -88,7 +87,7 @@ export default class EmoteProjectStorage implements Storage {
 
         if (hasAnimation) {
             meta[PersonaFormat.ANIMATION_SOURCES_KEY] = [
-                { name: "animation." + identifier, animationFile: identifier + PersonaFormat.ANIMATION_SUFFIX },
+                { name: EmoteLimits.ANIMATION_NAME_PREFIX + identifier, animationFile: identifier + PersonaFormat.ANIMATION_SUFFIX },
             ];
         }
 
@@ -113,10 +112,10 @@ export default class EmoteProjectStorage implements Storage {
         const animations: JsonObject = {};
 
         if (animation !== undefined) {
-            animations["animation." + identifier] = EmoteProjectStorage.compiledAnimation(animation);
+            animations[EmoteLimits.ANIMATION_NAME_PREFIX + identifier] = EmoteProjectStorage.compiledAnimation(animation);
         }
 
-        return { format_version: EmoteProjectStorage.ANIMATION_FORMAT_VERSION, animations };
+        return { format_version: EmoteLimits.ANIMATION_FORMAT_VERSION, animations };
     }
 
     private static compiledAnimation(animation: JsonObject): JsonObject {
@@ -163,7 +162,7 @@ export default class EmoteProjectStorage implements Storage {
             (keyframe): keyframe is JsonObject => JsonLoader.isObject(keyframe) && typeof keyframe.time === "number"
         );
 
-        for (const channel of EmoteProjectStorage.CHANNELS) {
+        for (const channel of EmoteAnimationLoader.CHANNELS) {
             const sorted = objects
                 .filter((keyframe) => keyframe.channel === channel)
                 .sort((left, right) => Number(left.time) - Number(right.time));

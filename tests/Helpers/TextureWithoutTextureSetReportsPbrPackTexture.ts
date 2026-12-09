@@ -43,6 +43,31 @@ export default abstract class TextureWithoutTextureSetReportsPbrPackTexture {
                 "RP/textures/items/apple.png",
             ],
         },
+        {
+            name: "stone.png in a subpack has the texture set at the same path in the base pack",
+            files: TextureFixture.resourcePack(
+                {
+                    "textures/blocks/stone.png": TextureFixture.png(16, 16),
+                    "textures/blocks/stone.texture_set.json": { "minecraft:texture_set": { color: "stone" } },
+                    "subpacks/tier2/textures/blocks/stone.png": TextureFixture.png(32, 32),
+                },
+                { capabilities: ["pbr"], ...TextureFixture.subpacks(2) }
+            ),
+            expectedIds: [],
+        },
+        {
+            name: "dirt.png in a subpack has no texture set in the subpack or in the base pack",
+            files: TextureFixture.resourcePack(
+                {
+                    "textures/blocks/stone.png": TextureFixture.png(16, 16),
+                    "textures/blocks/stone.texture_set.json": { "minecraft:texture_set": { color: "stone" } },
+                    "subpacks/tier2/textures/blocks/dirt.png": TextureFixture.png(32, 32),
+                },
+                { capabilities: ["pbr"], ...TextureFixture.subpacks(2) }
+            ),
+            expectedIds: [TextureWithoutTextureSetReportsPbrPackTexture.ID],
+            expectedPaths: ["RP/subpacks/tier2/textures/blocks/dirt.png"],
+        },
     ];
 
     static run(entry: TextureWithoutTextureSetReportsPbrPackTextureCase): Promise<FindingSummary> {

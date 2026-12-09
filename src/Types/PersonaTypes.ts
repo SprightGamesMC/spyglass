@@ -19,6 +19,7 @@ export interface PersonaPackData {
     readonly geometryPaths: readonly string[];
     readonly geometry: readonly PersonaGeometryDefinition[];
     readonly isEmote: boolean;
+    readonly isCompanion: boolean;
 }
 
 export interface PersonaSourceEntry {
@@ -94,3 +95,23 @@ export interface EmoteSampleFailure {
 }
 
 export type EmoteSampleInspector = (sample: EmoteSample) => string | undefined;
+
+export interface CompanionAnimation {
+    readonly path: string;
+    readonly key: string;
+    readonly name: string;
+    readonly animation: JsonObject;
+}
+
+export interface CompanionGeometry {
+    readonly path: string;
+    readonly field: string;
+    readonly textureWidth?: number;
+    readonly bones: readonly JsonObject[];
+}
+
+export interface CompanionTexture {
+    readonly clientEntityPath: string;
+    readonly reference?: string;
+    readonly item?: ContentItem;
+}

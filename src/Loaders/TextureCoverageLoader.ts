@@ -3,6 +3,7 @@ import type { Pack } from "../Types/ModelTypes.js";
 import type { TextureCoverage } from "../Types/TextureTypes.js";
 import VanillaTextureExemptions from "../Data/VanillaTextureExemptions.js";
 import PackItemLoader from "./PackItemLoader.js";
+import TextureFormat from "./TextureFormat.js";
 import TextureMemoryLoader from "./TextureMemoryLoader.js";
 
 export default abstract class TextureCoverageLoader {
@@ -20,7 +21,9 @@ export default abstract class TextureCoverageLoader {
 
     private static compute(context: CheckContext, packs: readonly Pack[]): TextureCoverage {
         const vanilla = [...context.loaders.vanilla.texturePaths()]
-            .filter((path) => VanillaTextureExemptions.countsForCoverage(path))
+            .filter((path) =>
+                VanillaTextureExemptions.countsForCoverage(path, context.loaders.vanilla.hasPath(path + TextureFormat.TEXTURE_SET_SUFFIX))
+            )
             .sort();
         const overridden = TextureCoverageLoader.overriddenKeys(packs);
         const missing = vanilla.filter((path) => !overridden.has(path));

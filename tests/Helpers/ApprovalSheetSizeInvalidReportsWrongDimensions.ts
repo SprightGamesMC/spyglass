@@ -24,6 +24,23 @@ export default abstract class ApprovalSheetSizeInvalidReportsWrongDimensions {
             expectedIds: ["ART/213"],
             expectedPaths: [MarketplaceFixture.APPROVAL_SHEET],
         },
+        {
+            name: "1632 by 1772 companion approval sheet is the required size",
+            files: MarketplaceFixture.companionSubmission(),
+            contentType: "persona",
+            expectedIds: [],
+            expectedPaths: [],
+        },
+        {
+            name: "5120 by 1600 companion approval sheet is not 1632 by 1772",
+            files: {
+                ...MarketplaceFixture.companionSubmission(),
+                [MarketplaceFixture.COMPANION_APPROVAL_SHEET]: ImageBytes.png({ width: 5120, height: 1600 }),
+            },
+            contentType: "persona",
+            expectedIds: ["ART/213"],
+            expectedPaths: [MarketplaceFixture.COMPANION_APPROVAL_SHEET],
+        },
     ];
 
     static async run(entry: ApprovalSheetSizeInvalidReportsWrongDimensionsCase): Promise<FindingSummary> {

@@ -49,7 +49,7 @@ Fix: reduce total texture memory to the tier 2 limit, or remove the `pbr` capabi
 
 ## TEXTURE/301 not-in-texture-list
 
-The pack has a `texture_list.json` and an image under `textures` is not listed in it. A subpack has its own scope: a texture under `subpacks/<folder>/textures` passes when it is listed in a texture list of that subpack or in one at the pack root, while a texture at the pack root must be listed at the pack root. A scope with no list of its own and no list at the pack root is skipped, so a pack with no texture list at all is not checked. Images outside `textures`, such as font glyphs, are not checked. Companion images are exempt: an image declared as a `metalness_emissive_roughness`, `metalness_emissive_roughness_subsurface`, `normal`, or `heightmap` layer in a `texture_set.json`, or an image whose name ends with `_mer`, `_mers`, `_normal`, or `_heightmap`. Paths are compared in lower case, with forward slashes, and without the file extension.
+The pack has a `texture_list.json` and an image under `textures` is not listed in it. A subpack has its own scope: a texture under `subpacks/<folder>/textures` passes when it is listed in a texture list of that subpack or in one at the pack root, while a texture at the pack root must be listed at the pack root. A scope with no list file of its own and no list file at the pack root is skipped, so a pack with no texture list at all is not checked. A list file that exists counts even when it is empty, so every image in its scope is reported. Images outside `textures`, such as font glyphs, are not checked. Companion images are exempt: an image declared as a `metalness_emissive_roughness`, `metalness_emissive_roughness_subsurface`, `normal`, or `heightmap` layer in a `texture_set.json`, or an image whose name ends with `_mer`, `_mers`, `_normal`, or `_heightmap`, except for the color textures named in [Notes](#notes). Paths are compared in lower case, with forward slashes, and without the file extension.
 
 Fix: add the texture path to `texture_list.json`, or remove the unused file.
 
@@ -79,13 +79,13 @@ A texture in a folder without texture sets is not checked. Any other texture is 
 - It is in a folder with texture sets.
 - `terrain_texture.json`, `item_texture.json`, `flipbook_textures.json`, or a client entity, attachable, or particle file in any pack refers to it.
 
-Companion files are exempt: a texture a texture set lists as a layer other than `color`, or a name ending in `_mer`, `_mers`, `_normal`, or `_heightmap`. Paths are compared in lower case, with forward slashes, and without the file extension.
+Companion files are exempt: a texture a texture set lists as a layer other than `color`, or a name ending in `_mer`, `_mers`, `_normal`, or `_heightmap`, except for the color textures named in [Notes](#notes). Paths are compared in lower case, with forward slashes, and without the file extension. A file under `subpacks/<folder>/` is compared by its path inside the subpack, so a texture set in the base pack counts for the same texture in a subpack.
 
 Fix: add a `texture_set.json` next to the texture with at least a `color` layer, or remove the `pbr` capability.
 
 ## TEXTURE/305 texture-set-layer-not-found
 
-A layer in a `texture_set.json` refers to a file that does not exist in the pack. The layers checked are `color`, `metalness_emissive_roughness`, `metalness_emissive_roughness_subsurface`, `normal`, and `heightmap`. A layer may hold a color instead of a file name, written as an array of numbers or as a string starting with `#`. A color is not a file reference and is not checked.
+A layer in a `texture_set.json` refers to a file that does not exist in the pack. The layers checked are `color`, `metalness_emissive_roughness`, `metalness_emissive_roughness_subsurface`, `normal`, and `heightmap`. A layer may hold a color instead of a file name, written as an array of numbers or as a string starting with `#`. A color is not a file reference and is not checked. An image file that exists but cannot be read still counts as existing.
 
 Fix: add the image file, or correct the layer value.
 
@@ -109,13 +109,13 @@ Fix: reduce the width or height of the texture.
 
 ## TEXTURE/404 atlas-total-over-recommended
 
-The atlas total is larger than 64 MiB. A total above 256 MiB is reported by TEXTURE/405 instead.
+The block atlas total or the item atlas total is larger than 64 MiB. Each atlas is checked separately. A total above 256 MiB is reported by TEXTURE/405 instead.
 
 Fix: reduce the resolution of block and item textures, or remove unused ones.
 
 ## TEXTURE/405 atlas-total-over-limit
 
-The atlas total is larger than 256 MiB. The pack cannot be published above this limit.
+The block atlas total or the item atlas total is larger than 256 MiB. Each atlas is checked separately. The pack cannot be published above this limit.
 
 Fix: reduce the resolution of block and item textures, or remove unused ones.
 
@@ -145,7 +145,7 @@ Fix: rename the files and entries to the current vanilla names and update `terra
 
 ## TEXTURE/601 mer-textures-in-low-tier
 
-The base pack or a subpack at tier 0 or 1 contains MER textures. The game loads the union of the base pack and the low tier subpack, so neither may contain them. MER textures are found from the layers in `texture_set.json` first, then from file names ending in `_mer` or `_mers`.
+The base pack or a subpack at tier 0 or 1 contains MER textures. The game loads the union of the base pack and the low tier subpack, so neither may contain them. MER textures are found from the layers in `texture_set.json` first, then from file names ending in `_mer` or `_mers`, except for the color textures named in [Notes](#notes).
 
 Fix: move MER textures and their `texture_set.json` layers into a subpack at tier 2 or higher.
 
@@ -153,7 +153,9 @@ Fix: move MER textures and their `texture_set.json` layers into a subpack at tie
 
 Texture memory is width times height times 4 bytes, uncompressed. `.hdr` files are skipped by every memory check.
 
-Atlas textures are those under `textures/blocks` or `textures/items`, or referenced from `terrain_texture.json` or `item_texture.json`. Every other texture is a non atlas texture. The atlas total is the sum of all atlas texture memory, rounded up to the next power of two.
+Atlas textures are those under `textures/blocks` or `textures/items`, or referenced from `terrain_texture.json` or `item_texture.json`. Every other texture is a non atlas texture. The game builds two atlases: the block atlas from textures under `textures/blocks` or referenced from `terrain_texture.json`, and the item atlas from textures under `textures/items` or referenced from `item_texture.json`. Each atlas total is the sum of the texture memory of its textures, rounded up to the next power of two. The two totals are rounded and checked separately.
+
+A texture set companion is an image that a `texture_set.json` lists as a layer other than `color`, or an image whose name ends with `_mer`, `_mers`, `_normal`, or `_heightmap`. The name rule does not apply to a color texture: an image that a `texture_set.json` in the pack lists as its `color` layer, or an image at a path where vanilla has a texture set, such as the vanilla `textures/blocks/rail_normal` and `textures/items/book_normal`.
 
 The tier of a subpack comes from `memory_performance_tier` when that field is a number from 0 to 5. Otherwise `memory_tier` is mapped to a tier: 10 or less is tier 0, 11 is tier 1, 12 is tier 2, 13 to 18 is tier 3, 19 to 31 is tier 4, and above 31 is tier 5.
 

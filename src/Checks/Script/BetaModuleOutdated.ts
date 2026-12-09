@@ -13,6 +13,10 @@ export default class BetaModuleOutdated extends Check {
         description: "Dependency uses a beta version older than the current beta",
     };
 
+    private static versionNumber(version: string): string {
+        return version.split(ScriptLimits.PRERELEASE_SEPARATOR)[0];
+    }
+
     async run(context: CheckContext): Promise<Finding[]> {
         const findings: Finding[] = [];
 
@@ -35,9 +39,13 @@ export default class BetaModuleOutdated extends Check {
                     return;
                 }
 
+                if (!Object.hasOwn(context.loaders.betaModuleVersions, moduleName)) {
+                    return;
+                }
+
                 const current = context.loaders.betaModuleVersions[moduleName];
 
-                if (current === undefined || version.startsWith(current)) {
+                if (BetaModuleOutdated.versionNumber(version) === BetaModuleOutdated.versionNumber(current)) {
                     return;
                 }
 

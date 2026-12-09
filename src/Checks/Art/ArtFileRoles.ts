@@ -1,17 +1,18 @@
 import type { ArtNameKind, ArtRole, ClassifiedArtFile } from "../../Types/ArtTypes.js";
 import type { PersonaPieceIdentity } from "../../Types/PersonaTypes.js";
 import type { ArtFile, ArtFolder, ContentModel } from "../../Types/ModelTypes.js";
+import PersonaLoader from "../../Loaders/PersonaLoader.js";
 import PathUtilities from "../../Storage/PathUtilities.js";
 import PersonaLimits from "../Persona/PersonaLimits.js";
 import ArtLimits from "./ArtLimits.js";
 
 export default abstract class ArtFileRoles {
-    static classifyAll(model: ContentModel): ClassifiedArtFile[] {
-        return model.art.map((file) => ArtFileRoles.classify(file));
+    static classifyAll(model: ContentModel, kind: ArtNameKind = "standard"): ClassifiedArtFile[] {
+        return model.art.map((file) => ArtFileRoles.classify(file, kind));
     }
 
-    static withRole(model: ContentModel, role: ArtRole): ClassifiedArtFile[] {
-        return ArtFileRoles.classifyAll(model).filter((entry) => entry.role === role);
+    static withRole(model: ContentModel, role: ArtRole, kind: ArtNameKind = "standard"): ClassifiedArtFile[] {
+        return ArtFileRoles.classifyAll(model, kind).filter((entry) => entry.role === role);
     }
 
     static hasFolder(model: ContentModel, folder: ArtFolder): boolean {
@@ -23,17 +24,31 @@ export default abstract class ArtFileRoles {
             return "standard";
         }
 
+        if (identity.pieceType === PersonaLimits.COMPANION_TYPE) {
+            return "companion";
+        }
+
         return identity.pieceType === PersonaLimits.EMOTE_TYPE ? "emote" : "persona";
     }
 
-    private static classify(file: ArtFile): ClassifiedArtFile {
+    static artName(identity: PersonaPieceIdentity | undefined): string | undefined {
+        const pieceName = identity?.pieceName;
+
+        if (pieceName === undefined || identity?.pieceType !== PersonaLimits.COMPANION_TYPE) {
+            return pieceName;
+        }
+
+        return PersonaLoader.nameWithoutNamespace(pieceName);
+    }
+
+    private static classify(file: ArtFile, kind: ArtNameKind): ClassifiedArtFile {
         const nameWithoutExtension = PathUtilities.nameWithoutExtension(file.name);
 
         if (file.folder === ArtLimits.STORE_FOLDER) {
             return ArtFileRoles.classifyStore(file, nameWithoutExtension);
         }
 
-        return ArtFileRoles.classifyMarketing(file, nameWithoutExtension);
+        return ArtFileRoles.classifyMarketing(file, nameWithoutExtension, kind);
     }
 
     private static classifyStore(file: ArtFile, nameWithoutExtension: string): ClassifiedArtFile {
@@ -55,7 +70,7 @@ export default abstract class ArtFileRoles {
         return { file, role: "unknown", prefix: nameWithoutExtension };
     }
 
-    private static classifyMarketing(file: ArtFile, nameWithoutExtension: string): ClassifiedArtFile {
+    private static classifyMarketing(file: ArtFile, nameWithoutExtension: string, kind: ArtNameKind): ClassifiedArtFile {
         const screenshotPrefix = ArtFileRoles.prefixBefore(nameWithoutExtension, ArtLimits.MARKETING_SCREENSHOT_SUFFIX);
 
         if (screenshotPrefix !== undefined) {
@@ -78,7 +93,11 @@ export default abstract class ArtFileRoles {
             }
         }
 
-        for (const variant of ArtLimits.WALK_CYCLE_VARIANTS) {
+        if (kind === "companion" && ArtFileRoles.isCompanionAnimationGif(file)) {
+            return { file, role: "animation_gif", prefix: nameWithoutExtension };
+        }
+
+        for (const variant of kind === "emote" || kind === "companion" ? [] : ArtLimits.WALK_CYCLE_VARIANTS) {
             const prefix = ArtFileRoles.prefixBeforeEnding(nameWithoutExtension, "_" + variant);
 
             if (prefix !== undefined) {
@@ -91,6 +110,13 @@ export default abstract class ArtFileRoles {
         }
 
         return { file, role: "unknown", prefix: nameWithoutExtension };
+    }
+
+    private static isCompanionAnimationGif(file: ArtFile): boolean {
+        return (
+            PathUtilities.extension(file.name) === ArtLimits.GIF_EXTENSION &&
+            PathUtilities.fileName(PathUtilities.directory(file.path)) === ArtLimits.COMPANION_ANIMATION_FOLDER
+        );
     }
 
     private static prefixBefore(nameWithoutExtension: string, suffix: string): string | undefined {

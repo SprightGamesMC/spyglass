@@ -6,7 +6,7 @@
   "counts": {
     "error": 12,
     "warning": 6,
-    "recommendation": 4
+    "recommendation": 3
   },
   "findings": [
     {
@@ -169,16 +169,6 @@
       "severity": "warning",
       "path": "Content/resource_packs/RP_SMP/textures/entity/sample_pack/UpperCase.png",
       "pack": "Content/resource_packs/RP_SMP"
-    },
-    {
-      "id": "PACK/303",
-      "slug": "links-to-vanilla",
-      "severity": "recommendation",
-      "path": "Content/resource_packs/RP_SMP/entity/crab.entity.json",
-      "pack": "Content/resource_packs/RP_SMP",
-      "location": {
-        "field": "render_controllers"
-      }
     },
     {
       "id": "SCRIPT/201",

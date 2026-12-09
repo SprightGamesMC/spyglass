@@ -28,7 +28,7 @@ Fix: remove the leading `/`.
 
 ## SCRIPT/501 beta-module-outdated
 
-A script module dependency whose version contains `-beta` does not start with the current beta version of that module. The current beta version comes from the npm registry, so this check needs network access. Without it the check reports nothing.
+A script module dependency whose version contains `-beta` has a version number that differs from the current beta version of that module. The version number is the text before the first `-`, so `2.1.0-beta` matches the npm beta tag `2.1.0-beta.1.21.0-stable`. The current beta version comes from the npm registry, so this check needs network access. Without it the check reports nothing.
 
 Fix: update the module `version` in `dependencies` to the current beta version, or switch to a stable version.
 

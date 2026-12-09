@@ -96,7 +96,8 @@ export default abstract class AddonPackFolders {
     }
 
     static isCatalogFile(typeFolder: string, path: string): boolean {
-        const names = AddonLimits.CATALOG_FILES[AddonPackFolders.typeFolderName(typeFolder).toLowerCase()] ?? [];
+        const folder = AddonPackFolders.typeFolderName(typeFolder).toLowerCase();
+        const names = Object.hasOwn(AddonLimits.CATALOG_FILES, folder) ? AddonLimits.CATALOG_FILES[folder] : [];
 
         return names.includes(PathUtilities.fileName(path).toLowerCase());
     }

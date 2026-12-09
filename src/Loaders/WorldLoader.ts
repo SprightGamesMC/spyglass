@@ -1,6 +1,16 @@
 import type { CheckContext } from "../Types/CheckTypes.js";
 import type { ContentItem, World } from "../Types/ModelTypes.js";
-import type { CommandBlockRecord, LevelDatReadResult, LevelDbRecords, NbtCompound, NbtValue, WorldData } from "../Types/WorldTypes.js";
+import type {
+    ChunkRecordFailure,
+    CommandBlockRecord,
+    DatabaseFileFailure,
+    LevelDatReadResult,
+    LevelDbState,
+    NbtCompound,
+    NbtValue,
+    WorldData,
+} from "../Types/WorldTypes.js";
+import ToolError from "../Errors/ToolError.js";
 import PathUtilities from "../Storage/PathUtilities.js";
 import LevelDbReader from "./LevelDbReader.js";
 import NbtReader from "./NbtReader.js";
@@ -15,6 +25,8 @@ export default abstract class WorldLoader {
     static readonly CHUNK_TAG_BLOCK_ENTITY = 49;
     private static readonly CHUNK_KEY_LENGTHS: readonly number[] = [9, 10, 13, 14];
     private static readonly CHUNK_KEY_WITH_DIMENSION_LENGTH = 13;
+    private static readonly CHUNK_KEY_X_OFFSET = 0;
+    private static readonly CHUNK_KEY_Z_OFFSET = 4;
     private static readonly CHUNK_KEY_DIMENSION_OFFSET = 8;
     private static readonly CHUNK_KEY_TAG_OFFSET = 8;
     private static readonly CHUNK_KEY_TAG_OFFSET_WITH_DIMENSION = 12;
@@ -31,13 +43,19 @@ export default abstract class WorldLoader {
     private static async collect(context: CheckContext, world: World): Promise<WorldData> {
         const levelDatItem = WorldLoader.findLevelDat(world);
         const levelDatResult = await WorldLoader.readLevelDat(context, levelDatItem);
-        const records = await WorldLoader.readDatabase(context, world);
-        const dimensionTableBytes = records.get(WorldLoader.DIMENSION_TABLE_KEY);
+        const unreadableDatabaseFiles: DatabaseFileFailure[] = [];
+        const database = await WorldLoader.readDatabase(context, world, unreadableDatabaseFiles);
+        const dimensionTableBytes = database.records.get(WorldLoader.DIMENSION_TABLE_KEY);
         const chunkDimensionIds = new Set<number>();
         const commandBlocks: CommandBlockRecord[] = [];
+        const unreadableChunkRecords: ChunkRecordFailure[] = [];
 
-        for (const [key, value] of records) {
-            WorldLoader.collectFromRecord(key, value, chunkDimensionIds, commandBlocks);
+        for (const [key, value] of database.records) {
+            const failure = WorldLoader.collectFromRecord(key, value, chunkDimensionIds, commandBlocks);
+
+            if (failure !== undefined) {
+                unreadableChunkRecords.push({ path: database.recordPaths.get(key) ?? world.root, ...failure });
+            }
         }
 
         return {
@@ -48,6 +66,8 @@ export default abstract class WorldLoader {
             dimensionTable: WorldLoader.parseDimensionTable(dimensionTableBytes),
             chunkDimensionIds,
             commandBlocks,
+            unreadableDatabaseFiles,
+            unreadableChunkRecords,
         };
     }
 
@@ -73,30 +93,31 @@ export default abstract class WorldLoader {
         }
     }
 
-    private static async readDatabase(context: CheckContext, world: World): Promise<LevelDbRecords> {
+    private static async readDatabase(context: CheckContext, world: World, failures: DatabaseFileFailure[]): Promise<LevelDbState> {
         const databaseItems = world.items
             .filter((item) => item.kind === "database")
             .sort((left, right) => left.path.localeCompare(right.path));
         const tables = databaseItems.filter((item) => PathUtilities.extension(item.path) === "ldb");
         const logs = databaseItems.filter((item) => PathUtilities.extension(item.path) === "log");
-        const records: LevelDbRecords = new Map();
+        const state = LevelDbReader.createState();
 
         for (const item of tables) {
-            await WorldLoader.readDatabaseFile(context, item.path, records, LevelDbReader.readTable);
+            await WorldLoader.readDatabaseFile(context, item.path, state, failures, LevelDbReader.readTable);
         }
 
         for (const item of logs) {
-            await WorldLoader.readDatabaseFile(context, item.path, records, LevelDbReader.readLog);
+            await WorldLoader.readDatabaseFile(context, item.path, state, failures, LevelDbReader.readLog);
         }
 
-        return records;
+        return state;
     }
 
     private static async readDatabaseFile(
         context: CheckContext,
         path: string,
-        records: LevelDbRecords,
-        parse: (bytes: Uint8Array, records: LevelDbRecords) => void
+        state: LevelDbState,
+        failures: DatabaseFileFailure[],
+        parse: (bytes: Uint8Array, state: LevelDbState) => void
     ): Promise<void> {
         const bytes = await WorldLoader.readBytes(context, path);
 
@@ -104,10 +125,12 @@ export default abstract class WorldLoader {
             return;
         }
 
+        state.currentPath = path;
+
         try {
-            parse(bytes, records);
-        } catch {
-            return;
+            parse(bytes, state);
+        } catch (error) {
+            failures.push({ path, message: ToolError.describe(error) });
         }
     }
 
@@ -145,14 +168,20 @@ export default abstract class WorldLoader {
         return table;
     }
 
-    private static collectFromRecord(key: string, value: Uint8Array, dimensionIds: Set<number>, commandBlocks: CommandBlockRecord[]): void {
+    private static collectFromRecord(
+        key: string,
+        value: Uint8Array,
+        dimensionIds: Set<number>,
+        commandBlocks: CommandBlockRecord[]
+    ): Omit<ChunkRecordFailure, "path"> | undefined {
         if (key.startsWith(WorldLoader.ACTOR_KEY_PREFIX)) {
-            WorldLoader.collectActorCommandBlock(value, commandBlocks);
-            return;
+            const actorId = Buffer.from(LevelDbReader.bytesOf(key.slice(WorldLoader.ACTOR_KEY_PREFIX.length))).toString("hex");
+
+            return WorldLoader.collectActorCommandBlock(value, "Actor record " + actorId, commandBlocks);
         }
 
         if (!WorldLoader.CHUNK_KEY_LENGTHS.includes(key.length)) {
-            return;
+            return undefined;
         }
 
         const bytes = LevelDbReader.bytesOf(key);
@@ -162,14 +191,22 @@ export default abstract class WorldLoader {
         const hasSubChunkIndex = bytes.length === tagOffset + 1 + WorldLoader.CHUNK_KEY_SUB_CHUNK_INDEX_LENGTH;
 
         if (!WorldLoader.isChunkTag(tag, hasSubChunkIndex)) {
-            return;
+            return undefined;
         }
 
-        dimensionIds.add(hasDimension ? LevelDbReader.readUint32(bytes, WorldLoader.CHUNK_KEY_DIMENSION_OFFSET) : 0);
+        const dimension = hasDimension ? LevelDbReader.readUint32(bytes, WorldLoader.CHUNK_KEY_DIMENSION_OFFSET) : 0;
 
-        if (tag === WorldLoader.CHUNK_TAG_BLOCK_ENTITY) {
-            WorldLoader.collectBlockEntityCommandBlocks(value, commandBlocks);
+        dimensionIds.add(dimension);
+
+        if (tag !== WorldLoader.CHUNK_TAG_BLOCK_ENTITY) {
+            return undefined;
         }
+
+        const chunkX = LevelDbReader.readUint32(bytes, WorldLoader.CHUNK_KEY_X_OFFSET) | 0;
+        const chunkZ = LevelDbReader.readUint32(bytes, WorldLoader.CHUNK_KEY_Z_OFFSET) | 0;
+        const record = "Block entity record of chunk " + chunkX + ", " + chunkZ + " in dimension " + dimension;
+
+        return WorldLoader.collectBlockEntityCommandBlocks(value, record, commandBlocks);
     }
 
     private static isChunkTag(tag: number, hasSubChunkIndex: boolean): boolean {
@@ -184,40 +221,50 @@ export default abstract class WorldLoader {
         return tag >= WorldLoader.CHUNK_TAG_MINIMUM && tag <= WorldLoader.CHUNK_TAG_MAXIMUM && tag !== WorldLoader.CHUNK_TAG_SUB_CHUNK;
     }
 
-    private static collectBlockEntityCommandBlocks(value: Uint8Array, commandBlocks: CommandBlockRecord[]): void {
-        let roots: NbtCompound[];
-
+    private static collectBlockEntityCommandBlocks(
+        value: Uint8Array,
+        record: string,
+        commandBlocks: CommandBlockRecord[]
+    ): Omit<ChunkRecordFailure, "path"> | undefined {
         try {
-            roots = NbtReader.readRoots(value);
-        } catch {
+            for (const root of NbtReader.readRoots(value)) {
+                WorldLoader.collectBlockEntityCommandBlock(root, commandBlocks);
+            }
+        } catch (error) {
+            return { record, message: ToolError.describe(error) };
+        }
+
+        return undefined;
+    }
+
+    private static collectBlockEntityCommandBlock(root: NbtCompound, commandBlocks: CommandBlockRecord[]): void {
+        if (NbtReader.asString(root.id) !== WorldLoader.COMMAND_BLOCK_ID) {
             return;
         }
 
-        for (const root of roots) {
-            if (NbtReader.asString(root.id) !== WorldLoader.COMMAND_BLOCK_ID) {
-                continue;
-            }
+        const location = [root.x, root.y, root.z].map((coordinate) => String(NbtReader.asNumber(coordinate) ?? "?")).join(", ");
 
-            const location = [root.x, root.y, root.z].map((coordinate) => String(NbtReader.asNumber(coordinate) ?? "?")).join(", ");
-
-            commandBlocks.push(WorldLoader.commandBlockRecord(root, "block at " + location));
-        }
+        commandBlocks.push(WorldLoader.commandBlockRecord(root, "block at " + location));
     }
 
-    private static collectActorCommandBlock(value: Uint8Array, commandBlocks: CommandBlockRecord[]): void {
+    private static collectActorCommandBlock(
+        value: Uint8Array,
+        record: string,
+        commandBlocks: CommandBlockRecord[]
+    ): Omit<ChunkRecordFailure, "path"> | undefined {
         let root: NbtCompound;
 
         try {
             root = NbtReader.readFirstRoot(value);
-        } catch {
-            return;
+        } catch (error) {
+            return { record, message: ToolError.describe(error) };
         }
 
-        if (NbtReader.asString(root.identifier) !== WorldLoader.COMMAND_BLOCK_MINECART_IDENTIFIER) {
-            return;
+        if (NbtReader.asString(root.identifier) === WorldLoader.COMMAND_BLOCK_MINECART_IDENTIFIER) {
+            commandBlocks.push(WorldLoader.commandBlockRecord(root, "minecart at " + WorldLoader.formatPosition(root.Pos)));
         }
 
-        commandBlocks.push(WorldLoader.commandBlockRecord(root, "minecart at " + WorldLoader.formatPosition(root.Pos)));
+        return undefined;
     }
 
     private static commandBlockRecord(root: NbtCompound, location: string): CommandBlockRecord {

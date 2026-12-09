@@ -27,6 +27,7 @@ export type CheckGroup =
     | "SKIN"
     | "PERSONA"
     | "EMOTE"
+    | "COMPANION"
     | "MARKETPLACE"
     | "ART"
     | "ADDON";

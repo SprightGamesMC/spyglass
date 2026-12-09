@@ -26,6 +26,15 @@ export default abstract class DependencyNotFoundReportsUnmatchedUuid {
             expectedPaths: [],
         },
         {
+            name: "dependency uuid matches a resource pack whose manifest has an unknown top level key",
+            files: {
+                ...ManifestFixture.behaviorWithDependencies([{ uuid: ModelFixture.RESOURCE_UUID, version: [1, 0, 0] }]),
+                "RP/manifest.json": ModelFixture.resourceManifest({ unknown_key: true }),
+            },
+            expectedIds: [],
+            expectedPaths: [],
+        },
+        {
             name: "dependency uuid matches the world template in the project",
             files: {
                 ...ManifestFixture.behaviorWithDependencies([{ uuid: ManifestFixture.WORLD_TEMPLATE_UUID, version: [1, 0, 0] }]),

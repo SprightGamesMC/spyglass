@@ -17,6 +17,7 @@ import ModuleTypeMismatch from "./ModuleTypeMismatch.js";
 import MultipleMetaFiles from "./MultipleMetaFiles.js";
 import PieceIdInvalid from "./PieceIdInvalid.js";
 import PieceNameMismatch from "./PieceNameMismatch.js";
+import PieceNameTypeSuffixMissing from "./PieceNameTypeSuffixMissing.js";
 import PieceTypeNotSubmittable from "./PieceTypeNotSubmittable.js";
 import PieceTypeUnknown from "./PieceTypeUnknown.js";
 import SizeValueInvalid from "./SizeValueInvalid.js";
@@ -63,6 +64,7 @@ export default abstract class PersonaChecks {
     static readonly MULTIPLE_META_FILES = 601;
     static readonly ZONE_OVERLAP = 602;
     static readonly PIECE_TYPE_NOT_SUBMITTABLE = 701;
+    static readonly PIECE_NAME_TYPE_SUFFIX_MISSING = 702;
 
     static create(): Check[] {
         return [
@@ -96,6 +98,7 @@ export default abstract class PersonaChecks {
             new MultipleMetaFiles(),
             new ZoneOverlap(),
             new PieceTypeNotSubmittable(),
+            new PieceNameTypeSuffixMissing(),
         ];
     }
 }

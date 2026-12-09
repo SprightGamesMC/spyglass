@@ -19,7 +19,9 @@ export default abstract class LinkNotFoundReportsUndefinedReference {
         "RP/textures/entity/thing.texture_set.json",
         "RP/sounds/sound_definitions.json",
         "RP/particles/thing.particle.json",
+        "BP/recipes/thing.json",
     ];
+    static readonly EXPECTED_PACKS: readonly string[] = ["BP", "RP"];
     static readonly CASES: readonly LinkNotFoundReportsUndefinedReferenceCase[] = [
         {
             name: "geometry.thing custom:thing the walk alias and the slash form texture set color layer are defined in the packs or vanilla",
@@ -30,6 +32,28 @@ export default abstract class LinkNotFoundReportsUndefinedReference {
             controllerAlias: "walk",
             sound: "sounds/music/game/creative/creative1",
             expectedMessages: [],
+        },
+        {
+            name: "recipe item stick without a namespace is read as the vanilla item minecraft:stick",
+            geometry: "geometry.thing",
+            texture: "textures/entity/thing",
+            textureSetColor: "textures/entity/thing",
+            entity: "custom:thing",
+            controllerAlias: "walk",
+            sound: "sounds/music/game/creative/creative1",
+            recipeItem: "stick",
+            expectedMessages: [],
+        },
+        {
+            name: "recipe item custom:missing_item is defined nowhere",
+            geometry: "geometry.thing",
+            texture: "textures/entity/thing",
+            textureSetColor: "textures/entity/thing",
+            entity: "custom:thing",
+            controllerAlias: "walk",
+            sound: "sounds/music/game/creative/creative1",
+            recipeItem: "custom:missing_item",
+            expectedMessages: ["Referenced item custom:missing_item is not defined in any pack"],
         },
         {
             name: "the dotted texture name thing.test.test keeps its dot and matches thing.test.test.png",
@@ -108,6 +132,24 @@ export default abstract class LinkNotFoundReportsUndefinedReference {
         };
     }
 
+    static recipeFiles(item: string | undefined): FixtureFiles {
+        if (item === undefined) {
+            return {};
+        }
+
+        return {
+            "BP/recipes/thing.json": {
+                format_version: "1.12.0",
+                "minecraft:recipe_shapeless": {
+                    description: { identifier: "custom:thing_recipe" },
+                    ingredients: [{ item }],
+                    result: { item: "custom:thing_item" },
+                },
+            },
+            "BP/items/thing.json": { format_version: "1.20.0", "minecraft:item": { description: { identifier: "custom:thing_item" } } },
+        };
+    }
+
     static texturePath(inSubpack: boolean): string {
         return inSubpack ? "RP/subpacks/tier2/textures/entity/thing.png" : "RP/textures/entity/thing.png";
     }
@@ -125,6 +167,7 @@ export default abstract class LinkNotFoundReportsUndefinedReference {
             "RP/textures/entity/thing.test.test.png": ImageBytes.png({ width: 4, height: 4 }),
             "RP/textures/entity/thing.texture_set.json": { "minecraft:texture_set": { color: entry.textureSetColor } },
             ...LinkNotFoundReportsUndefinedReference.particleFiles(entry.particleTexture),
+            ...LinkNotFoundReportsUndefinedReference.recipeFiles(entry.recipeItem),
             "RP/sounds/sound_definitions.json": {
                 format_version: "1.20.20",
                 sound_definitions: { "custom:track": { sounds: [entry.sound] } },

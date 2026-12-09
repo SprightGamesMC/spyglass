@@ -39,7 +39,8 @@
     },
     "files": [
         "dist",
-        "schema"
+        "schema",
+        "NOTICE"
     ],
     "engines": {
         "node": ">=22"
@@ -53,7 +54,8 @@
         "test": "npm run build && node --import tsx --test \"tests/**/*.test.ts\"",
         "test:unit": "node --import tsx --test \"tests/Unit/**/*.test.ts\"",
         "vanilla": "node --import tsx scripts/BuildVanillaData.ts",
-        "vanilla:check": "node --import tsx scripts/BuildVanillaData.ts --check"
+        "vanilla:check": "node --import tsx scripts/BuildVanillaData.ts --check",
+        "words": "node --import tsx scripts/BuildWordLists.ts"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",

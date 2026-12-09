@@ -41,6 +41,18 @@ export default abstract class DefinitionIdentifierNotNamespacedReportsVanillaNam
             content: { "minecraft:attachable": { description: { identifier: "spright_cave:hat" } } },
             expectedFields: [],
         },
+        {
+            name: "particle identifier smoke has no namespace under the particle_effect root key",
+            path: AddonFixture.RP + "particles/smoke.json",
+            content: { particle_effect: { description: { identifier: "smoke" } } },
+            expectedFields: ["particle_effect.description.identifier"],
+        },
+        {
+            name: "particle identifier spright_cave:smoke has a two token namespace",
+            path: AddonFixture.RP + "particles/smoke.json",
+            content: { particle_effect: { description: { identifier: "spright_cave:smoke" } } },
+            expectedFields: [],
+        },
     ];
 
     static async run(entry: DefinitionIdentifierNotNamespacedReportsVanillaNamespaceCase): Promise<string[]> {

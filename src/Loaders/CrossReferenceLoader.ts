@@ -60,6 +60,10 @@ export default abstract class CrossReferenceLoader {
                 continue;
             }
 
+            if (!CrossReferenceCollector.collects(item.kind)) {
+                continue;
+            }
+
             const value = await context.loaders.json.readValue(item.path);
 
             if (value === undefined) {

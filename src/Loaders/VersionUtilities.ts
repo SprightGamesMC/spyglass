@@ -70,11 +70,7 @@ export default abstract class VersionUtilities {
     }
 
     static isBelowCurrent(version: GameVersion, current: GameVersion): boolean {
-        if (VersionUtilities.isMajorMinorBelow(version, current)) {
-            return true;
-        }
-
-        return version.major === current.major && version.minor === current.minor && version.patch < current.patch;
+        return VersionUtilities.compare(version, { major: current.major, minor: VersionUtilities.previousMinor(current), patch: 0 }) < 0;
     }
 
     static isAboveCurrent(version: GameVersion, current: GameVersion): boolean {
@@ -83,14 +79,6 @@ export default abstract class VersionUtilities {
         }
 
         return version.minor === current.minor && version.major === current.major && version.patch > current.patch;
-    }
-
-    static isMajorMinorBelow(version: GameVersion, current: GameVersion): boolean {
-        if (version.major < current.major) {
-            return true;
-        }
-
-        return version.major === current.major && version.minor < VersionUtilities.previousMinor(current);
     }
 
     static isMajorMinorAbove(version: GameVersion, current: GameVersion): boolean {

@@ -10,3 +10,9 @@ for (const entry of PackFolderCountInvalidReportsSecondPackInFolder.CASES) {
         assert.deepEqual(result.paths, [...entry.expectedPaths]);
     });
 }
+
+test(PackFolderCountInvalidReportsSecondPackInFolder.ROOT_CASE_NAME, async () => {
+    const messages = await PackFolderCountInvalidReportsSecondPackInFolder.rootPackMessages();
+
+    assert.deepEqual(messages, PackFolderCountInvalidReportsSecondPackInFolder.ROOT_MESSAGES);
+});

@@ -3,12 +3,20 @@ import LevelDbReader from "../../../src/Loaders/LevelDbReader.js";
 import ByteUtilities from "../Core/ByteUtilities.js";
 
 export default abstract class LogWriter {
-    static write(batches: readonly (readonly LogEntry[])[]): Uint8Array {
-        return ByteUtilities.concat(batches.map((batch, index) => LogWriter.record(LogWriter.batch(batch, index + 1))));
+    static write(batches: readonly (readonly LogEntry[])[], firstSequence = 1): Uint8Array {
+        const records: Uint8Array[] = [];
+        let sequence = firstSequence;
+
+        for (const batch of batches) {
+            records.push(LogWriter.record(LogWriter.batch(batch, sequence)));
+            sequence += batch.length;
+        }
+
+        return ByteUtilities.concat(records);
     }
 
-    static writeSplit(entries: readonly LogEntry[]): Uint8Array {
-        const batch = LogWriter.batch(entries, 1);
+    static writeSplit(entries: readonly LogEntry[], firstSequence = 1): Uint8Array {
+        const batch = LogWriter.batch(entries, firstSequence);
         const middle = Math.floor(batch.length / 2);
 
         return ByteUtilities.concat([

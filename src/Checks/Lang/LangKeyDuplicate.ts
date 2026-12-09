@@ -25,7 +25,7 @@ export default class LangKeyDuplicate extends Check {
                 continue;
             }
 
-            const key = trimmed.slice(0, separator).trim();
+            const key = trimmed.slice(0, separator);
 
             if (seen.has(key)) {
                 repeated.add(key);

@@ -17,20 +17,10 @@ export default class DependencyNotFound extends Check {
     };
 
     async run(context: CheckContext): Promise<Finding[]> {
-        const manifests = new Map<Pack, JsonObject>();
-
-        for (const pack of context.model.packs) {
-            const manifest = await ManifestStructureLoader.read(context.loaders, pack);
-
-            if (manifest !== undefined) {
-                manifests.set(pack, manifest);
-            }
-        }
-
         const known = new Set<string>();
 
-        for (const manifest of manifests.values()) {
-            const uuid = ManifestLoader.headerUuid(manifest);
+        for (const pack of context.model.packs) {
+            const uuid = ManifestLoader.headerUuid(await ManifestLoader.read(context.loaders, pack));
 
             if (ManifestLoader.isValidUuid(uuid)) {
                 known.add(uuid.toLowerCase());
@@ -39,12 +29,16 @@ export default class DependencyNotFound extends Check {
 
         const findings: Finding[] = [];
 
-        for (const [pack, manifest] of manifests) {
+        for (const pack of context.model.packs) {
             if (!ManifestLimits.DEPENDENCY_CHECKED_PACK_TYPES.includes(pack.type)) {
                 continue;
             }
 
-            findings.push(...this.checkDependencies(pack, manifest, known));
+            const manifest = await ManifestStructureLoader.read(context.loaders, pack);
+
+            if (manifest !== undefined) {
+                findings.push(...this.checkDependencies(pack, manifest, known));
+            }
         }
 
         return findings;

@@ -34,8 +34,13 @@ export default abstract class BaseGameVersionBelowCurrentReportsOldTemplateVersi
             expectFinding: true,
         },
         {
-            name: "base_game_version 10.30.10 has a lower patch than the current release",
+            name: "base_game_version 10.30.10 has a lower patch in the current minor which is allowed",
             header: { base_game_version: [10, 30, 10] },
+            expectFinding: false,
+        },
+        {
+            name: "base_game_version 10.28.90 is below the previous minor with any patch",
+            header: { base_game_version: [10, 28, 90] },
             expectFinding: true,
         },
     ];

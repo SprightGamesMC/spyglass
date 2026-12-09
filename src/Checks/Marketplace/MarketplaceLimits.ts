@@ -15,5 +15,6 @@ export default abstract class MarketplaceLimits {
     static readonly WORLD_RESOURCE_PACKS_FILE = "world_resource_packs.json";
     static readonly ADDON_PRODUCT_TYPE = "addon";
     static readonly PACKS_PER_FOLDER = 1;
+    static readonly PACK_FOLDER_NAME_MAX_LENGTH = 9;
     static readonly ARCHIVE_FOLDER = "__brarchive";
 }

@@ -18,15 +18,21 @@ export default class PreviewGifMissing extends Check {
     async run(context: CheckContext): Promise<Finding[]> {
         const identity = await PersonaIdentifierLoader.load(context);
 
-        if (ArtFileRoles.nameKind(identity) === "emote") {
+        const kind = ArtFileRoles.nameKind(identity);
+
+        if (kind === "emote") {
             return this.checkEmotePreview(context);
+        }
+
+        if (kind === "companion") {
+            return this.checkCompanionAnimations(context);
         }
 
         return this.checkWalkCycles(context);
     }
 
     private checkEmotePreview(context: CheckContext): Finding[] {
-        if (ArtFileRoles.withRole(context.model, "preview_gif").length > 0) {
+        if (ArtFileRoles.withRole(context.model, "preview_gif", "emote").length > 0) {
             return [];
         }
 
@@ -36,6 +42,34 @@ export default class PreviewGifMissing extends Check {
                 ArtLimits.MARKETING_FOLDER
             ),
         ];
+    }
+
+    private checkCompanionAnimations(context: CheckContext): Finding[] {
+        const present = new Set(ArtFileRoles.withRole(context.model, "animation_gif", "companion").map((entry) => entry.prefix));
+        const findings: Finding[] = [];
+
+        for (const animation of ArtLimits.COMPANION_PREVIEW_ANIMATIONS) {
+            if (present.has(animation)) {
+                continue;
+            }
+
+            findings.push(
+                this.finding(
+                    "No " +
+                        ArtLimits.COMPANION_ANIMATION_FOLDER +
+                        "/" +
+                        animation +
+                        "." +
+                        ArtLimits.GIF_EXTENSION +
+                        " file in " +
+                        ArtLimits.MARKETING_FOLDER +
+                        " for a companion",
+                    ArtLimits.MARKETING_FOLDER
+                )
+            );
+        }
+
+        return findings;
     }
 
     private checkWalkCycles(context: CheckContext): Finding[] {

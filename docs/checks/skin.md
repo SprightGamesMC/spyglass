@@ -35,7 +35,7 @@ Fix: add `skins.json` at the pack root listing every skin.
 
 ## SKIN/102 loc-key-missing
 
-A localization key referenced by a skin in `skins.json` is not defined in `texts/en_US.lang`. Only that file is searched.
+A localization key referenced by a skin in `skins.json` is not defined in `texts/en_US.lang`. Only that file is searched. The file name must be exactly `en_US.lang`, so `en_us.lang` does not count.
 
 Fix: add the key with the display name of the skin, or correct the key in `skins.json`.
 

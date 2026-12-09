@@ -17,6 +17,10 @@ export default class TitleMissing extends PersonaLangKeyCheck {
     protected key(data: PersonaPackData): string | undefined {
         const pieceName = PersonaLoader.string(data.meta, "piece_name");
 
+        if (data.isCompanion) {
+            return PersonaLimits.COMPANION_TITLE_KEY;
+        }
+
         return pieceName === undefined || data.isEmote ? undefined : PersonaLimits.TITLE_PREFIX + pieceName + PersonaLimits.TITLE_SUFFIX;
     }
 }

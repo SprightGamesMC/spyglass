@@ -25,6 +25,7 @@ Runs for: addon, world, skin, texture, persona. Marketplace layout only.
 | MARKETPLACE/208 | world-pack-reference-mismatch | error | Pack reference version does not match the pack manifest version |
 | MARKETPLACE/209 | pack-folder-count-invalid | error | More than one pack folder under behavior_packs or resource_packs |
 | MARKETPLACE/301 | pack-not-referenced | error | Pack inside a world template is not listed in its pack reference file |
+| MARKETPLACE/401 | pack-folder-name-too-long | error | Behavior pack or resource pack folder name has 10 or more characters |
 | MARKETPLACE/701 | archive-folder-not-allowed | error | __brarchive folder inside the submission |
 
 For MARKETPLACE/101 to MARKETPLACE/105, a folder whose name matches only when case is ignored is reported with the name that was found.
@@ -73,7 +74,7 @@ Fix: set `"product_type": "addon"` under `metadata`.
 
 ## MARKETPLACE/201 pack-folder-name-invalid
 
-A pack folder is not named `BP_` or `RP_` followed by the acronym. Acronym characters are letters, digits, underscore, and hyphen. A pack in the wrong folder or with the wrong name is still found and its name reported. The number of pack folders is checked by MARKETPLACE/209.
+A pack folder is not named `BP_` or `RP_` followed by the acronym. Acronym characters are letters, digits, underscore, and hyphen. A pack in the wrong folder or with the wrong name is still found and its name reported. The number of pack folders is checked by MARKETPLACE/209, and the name length by MARKETPLACE/401.
 
 Fix: rename the folders to `BP_Acronym` and `RP_Acronym`.
 
@@ -130,6 +131,12 @@ Fix: keep one pack folder under each, merging the extra packs or moving them to 
 A pack inside the world template is not listed by `pack_id` and `version` in `world_behavior_packs.json` or `world_resource_packs.json`. World content type only. A reference to a pack not present in the world is reported by WORLD/301.
 
 Fix: add an entry with the pack `uuid` as `pack_id` and its `header.version` as `version`.
+
+## MARKETPLACE/401 pack-folder-name-too-long
+
+A behavior pack or resource pack folder name has 10 or more characters. Long paths can stop packs from loading on Xbox. With the `BP_` or `RP_` prefix, the acronym can have at most 6 characters. Packs inside the world template are included.
+
+Fix: shorten the acronym so the folder name has 9 characters or fewer.
 
 ## MARKETPLACE/701 archive-folder-not-allowed
 

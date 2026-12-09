@@ -45,7 +45,7 @@ export default class TextLoader {
                 continue;
             }
 
-            entries.set(withoutComment.slice(0, separator).trim(), withoutComment.slice(separator + 1).replace(/\t.*$/, ""));
+            entries.set(withoutComment.slice(0, separator).trimStart(), withoutComment.slice(separator + 1).replace(/\t.*$/, ""));
         }
 
         return entries;
