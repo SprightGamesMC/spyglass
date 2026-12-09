@@ -8,7 +8,9 @@ import LanguagesJsonInvalid from "./LanguagesJsonInvalid.js";
 import LangKeyDuplicate from "./LangKeyDuplicate.js";
 import LangLineInvalid from "./LangLineInvalid.js";
 import LanguagesJsonMissing from "./LanguagesJsonMissing.js";
+import PossibleProfanityInText from "./PossibleProfanityInText.js";
 import ProfanityInText from "./ProfanityInText.js";
+import SensitiveTopicInText from "./SensitiveTopicInText.js";
 
 export default abstract class LangChecks {
     static readonly GROUP: CheckGroup = "LANG";
@@ -21,6 +23,8 @@ export default abstract class LangChecks {
     static readonly LANG_FILE_NOT_IN_CATALOG = 301;
     static readonly LANG_KEY_DUPLICATE = 601;
     static readonly PROFANITY_IN_TEXT = 701;
+    static readonly POSSIBLE_PROFANITY_IN_TEXT = 702;
+    static readonly SENSITIVE_TOPIC_IN_TEXT = 703;
 
     static create(): Check[] {
         return [
@@ -33,6 +37,8 @@ export default abstract class LangChecks {
             new LangLineInvalid(),
             new LangKeyDuplicate(),
             new ProfanityInText(),
+            new PossibleProfanityInText(),
+            new SensitiveTopicInText(),
         ];
     }
 }

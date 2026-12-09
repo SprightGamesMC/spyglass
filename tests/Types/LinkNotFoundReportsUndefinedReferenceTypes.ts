@@ -8,5 +8,6 @@ export interface LinkNotFoundReportsUndefinedReferenceCase {
     readonly entity: string;
     readonly controllerAlias: string;
     readonly sound: string;
+    readonly recipeItem?: string;
     readonly expectedMessages: readonly string[];
 }

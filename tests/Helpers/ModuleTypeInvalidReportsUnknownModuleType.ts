@@ -22,7 +22,7 @@ export default abstract class ModuleTypeInvalidReportsUnknownModuleType {
             expectedPaths: [],
         },
         {
-            name: "javascript module is not a known module type",
+            name: "javascript module is the old script module type and is not a known module type",
             files: ManifestFixture.behaviorWithModules([
                 { type: "javascript", uuid: "7a3b6d3f-2e3c-4d4b-8f9a-1b2c3d4e5f6a", version: [1, 0, 0] },
             ]),

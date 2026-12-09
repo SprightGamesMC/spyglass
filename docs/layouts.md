@@ -7,7 +7,7 @@ What Spyglass expects to find for each content type under each `--layout`.
 
 Packs are found by searching for `manifest.json` in both layouts. The marketplace layout finds the pack first, then reports a wrong name or place through the [MARKETPLACE](checks/marketplace.md) group.
 
-Names in angle brackets vary. `<Acr>` is the content acronym: letters, digits, underscore, hyphen. `<Name>` is the content name in PascalCase with non alphanumeric characters removed. `<name>` is the same in lower case.
+Names in angle brackets vary. `<Acr>` is the content acronym: letters, digits, underscore, hyphen, at most 6 characters so `BP_<Acr>` and `RP_<Acr>` stay under 10 characters. `<Name>` is the content name in PascalCase with non alphanumeric characters removed. `<name>` is the same in lower case.
 
 ## Add-on
 
@@ -172,7 +172,7 @@ Marketplace.
     same as add-on
 ```
 
-No behavior pack. A texture pack is expected to override at least 95 percent of vanilla block, item, and entity textures.
+No behavior pack. A texture pack is expected to override at least 90 percent of vanilla block, item, and entity textures.
 
 ## Persona piece
 
@@ -257,6 +257,39 @@ Marketplace validates the exported pack in the submission zip. The `.bbmodel` fi
 
 Produced by the emote export in Blockbench. No approval sheet and one GIF, since emotes have no body size variants. The animation file name must be `<id>.animation.json`, not `<id>.json`.
 
+## Companion
+
+Validated with the `persona` content type and the marketplace layout. `<namespace>:<name>` is the identifier, with lower case letters, digits, and underscore only. Art names use `<name>`, without the namespace.
+
+```
+<name>.zip
+  Content/
+    persona/
+      manifest.json                         format_version 1, module type persona_piece
+      <name>.meta.json                      piece_name <namespace>:<name>, piece_type persona_coco
+      models/entity/<name>.geo.json
+      animations/<name>.animation.json
+      animation_controllers/<name>.animation_controllers.json
+      atomic_client_entities/<name>.ace.json
+      render_controllers/<name>.render_controllers.json
+      sounds/sound_definitions.json         optional, with the sound files
+      particles/                            optional
+      textures/
+      texts/
+        languages.json
+        en_US.lang                          persona.offer.title
+  Marketing Art/
+    <name>_ApprovalSheet.png                1632 by 1772
+    <name>_SideLoad.mcpack
+    <name>_BlockbenchProject.bbmodel
+    animations/
+      <animation>.gif                       one per animation, at least default, idle, hide, and show
+  Store Art/
+    <name>_thumbnail_0.png
+```
+
+Produced by the companion export in Blockbench. PERSONA checks the meta file and identifier, and [COMPANION](checks/companion.md) checks the animations, geometry, and texture.
+
 ## Art
 
 Checked by the [ART](checks/art.md) group under the marketplace layout.
@@ -270,8 +303,8 @@ Checked by the [ART](checks/art.md) group under the marketplace layout.
 | Marketing Art | Key art | 1920 by 1080 | JPEG or PSD | 300 | 1 |
 | Marketing Art | Screenshot | 1920 by 1080 | JPEG or PSD | 300 | 5 or more |
 | Marketing Art | Partner art | 1920 by 1080 | JPEG or PSD | 300 | 1 |
-| Marketing Art | Approval sheet | 5120 by 1600 | PNG | | 1, persona piece only |
-| Marketing Art | Walk cycle GIFs | | GIF | | 4 for persona piece, 1 for emote |
+| Marketing Art | Approval sheet | 5120 by 1600, 1632 by 1772 for a companion | PNG | | 1, persona piece and companion only |
+| Marketing Art | Preview GIFs | | GIF | | 4 walk cycles for persona piece, 1 for emote, 1 per animation for companion |
 | Store Art | Persona thumbnail | | PNG, transparent | | 1, rendered by Blockbench |
 
 The Store Art prefix is the lower case form of the Marketing Art prefix. Marketing Art keeps its source extension, so `.psd` stays `.psd`.

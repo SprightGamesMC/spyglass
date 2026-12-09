@@ -18,7 +18,12 @@ export default abstract class PersonaLangKeyCheck extends Check {
             const lang = await PersonaLoader.lang(context, data.pack);
 
             if (lang === undefined) {
-                findings.push(this.finding("No " + PersonaLimits.LANG_PATH + " file for " + key, data.pack.manifestPath, data.pack.root));
+                if (PersonaLoader.findItem(data.pack, PersonaLimits.LANG_PATH) === undefined) {
+                    findings.push(
+                        this.finding("No " + PersonaLimits.LANG_PATH + " file for " + key, data.pack.manifestPath, data.pack.root)
+                    );
+                }
+
                 continue;
             }
 

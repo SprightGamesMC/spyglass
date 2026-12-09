@@ -69,6 +69,33 @@ export default abstract class DefinitionNameKeyMissingReportsDefinitionWithoutNa
             expectedPaths: [DefinitionNameKeyMissingReportsDefinitionWithoutNameKey.BLOCK_PATH],
         },
         {
+            name: "block whose key is only in en_US.lang inside a subpack texts folder is reported because a subpack provides no keys",
+            definition: {
+                ...DefinitionNameKeyMissingReportsDefinitionWithoutNameKey.block(),
+                "RP/subpacks/tier2/texts/en_US.lang": "tile.custom:ore.name=Ore\n",
+            },
+            lang: "entity.custom:thing.name=Thing\n",
+            expectedIds: ["LANG/104"],
+            expectedPaths: [DefinitionNameKeyMissingReportsDefinitionWithoutNameKey.BLOCK_PATH],
+        },
+        {
+            name: "block whose key is only in en_us.lang is reported because the file name must be exactly en_US.lang",
+            definition: {
+                ...DefinitionNameKeyMissingReportsDefinitionWithoutNameKey.block(),
+                "RP/texts/en_us.lang": "tile.custom:ore.name=Ore\n",
+            },
+            lang: "entity.custom:thing.name=Thing\n",
+            expectedIds: ["LANG/104"],
+            expectedPaths: [DefinitionNameKeyMissingReportsDefinitionWithoutNameKey.BLOCK_PATH],
+        },
+        {
+            name: "block with tile.custom:ore.name followed by a space before the = is reported because the space is part of the key",
+            definition: DefinitionNameKeyMissingReportsDefinitionWithoutNameKey.block(),
+            lang: "tile.custom:ore.name =Ore\n",
+            expectedIds: ["LANG/104"],
+            expectedPaths: [DefinitionNameKeyMissingReportsDefinitionWithoutNameKey.BLOCK_PATH],
+        },
+        {
             name: "minecraft:zombie identifier is skipped because the game provides vanilla keys",
             definition: {
                 [DefinitionNameKeyMissingReportsDefinitionWithoutNameKey.ENTITY_PATH]: {

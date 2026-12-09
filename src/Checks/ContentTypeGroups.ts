@@ -37,7 +37,7 @@ export default abstract class ContentTypeGroups {
         "TEXTUREPACK",
     ];
 
-    static readonly PERSONA_GROUPS: readonly CheckGroup[] = ["FILE", "PACK", "MANIFEST", "LANG", "PERSONA", "EMOTE"];
+    static readonly PERSONA_GROUPS: readonly CheckGroup[] = ["FILE", "PACK", "MANIFEST", "LANG", "PERSONA", "EMOTE", "COMPANION"];
 
     static readonly EMOTE_PROJECT_GROUPS: readonly CheckGroup[] = ["EMOTE"];
 
@@ -48,6 +48,7 @@ export default abstract class ContentTypeGroups {
         "TEXTUREPACK",
         "PERSONA",
         "EMOTE",
+        "COMPANION",
         "MARKETPLACE",
         "ART",
         "ADDON",

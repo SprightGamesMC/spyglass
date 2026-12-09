@@ -147,6 +147,24 @@ export default abstract class RootMovementOverLimitReportsOutOfRangePosition {
             }),
             expectedIds: ["EMOTE/402"],
         },
+        {
+            name: "root position key -Infinity is not a finite time and is not read as a keyframe",
+            files: PersonaFixture.emoteFiles({
+                animation: PersonaFixture.emoteAnimation({
+                    bones: { root: { position: { "-Infinity": [0, 0, 0], "0.0": [0, 0, 0], "1.0": [0, 8, 0], "2.0": [0, 0, 0] } } },
+                }),
+            }),
+            expectedIds: [],
+        },
+        {
+            name: "root position key -1e8 is a keyframe whose segment is sampled from time 0 only",
+            files: PersonaFixture.emoteFiles({
+                animation: PersonaFixture.emoteAnimation({
+                    bones: { root: { position: { "-1e8": [0, 0, 0], "1.0": [0, 8, 0], "2.0": [0, 0, 0] } } },
+                }),
+            }),
+            expectedIds: [],
+        },
     ];
 
     static run(entry: RootMovementOverLimitReportsOutOfRangePositionCase): Promise<Finding[]> {

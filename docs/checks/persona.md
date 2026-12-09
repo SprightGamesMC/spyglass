@@ -1,6 +1,6 @@
 # PERSONA
 
-Persona piece packs and emote packs, which both use the `persona` content type: the `.meta.json` file that describes the piece, the textures and geometry it refers to, the pack manifest module, and the `texts/` folder. Rules that apply only to emotes are in [EMOTE](emote.md).
+Persona piece packs and emote packs, which both use the `persona` content type: the `.meta.json` file that describes the piece, the textures and geometry it refers to, the pack manifest module, and the `texts/` folder. Rules that apply only to emotes are in [EMOTE](emote.md). A companion is a persona pack with `piece_type` `persona_coco`. Companions run PERSONA/101 to 103, 201 to 205, 215, 601, and 701 only, because the texture, geometry, and zone rules are for clothing pieces. Rules that apply only to companions are in [COMPANION](companion.md).
 
 Runs for: persona.
 
@@ -38,6 +38,7 @@ Runs for: persona.
 | PERSONA/601 | multiple-meta-files | error | More than one .meta.json in the pack |
 | PERSONA/602 | zone-overlap | error | Piece level zones overlap cube or geometry level zones |
 | PERSONA/701 | piece-type-not-submittable | error | piece_type is a base body type partners cannot submit |
+| PERSONA/702 | piece-name-type-suffix-missing | error | piece_name does not end with an underscore and the piece_type |
 
 A check marked "Persona pieces only" skips packs whose meta `piece_type` is `persona_emote`. Every other check runs for both kinds of pack.
 
@@ -55,7 +56,7 @@ Fix: add the missing field. `piece_id` is a GUID, `piece_name` is the file name 
 
 ## PERSONA/103 title-missing
 
-`texts/en_US.lang` has no `persona.<id>.title` key, where `<id>` is the piece identifier. Persona pieces only. Emotes use `persona.offer.title`, checked by EMOTE/104.
+`texts/en_US.lang` has no `persona.<id>.title` key, where `<id>` is the piece identifier. Persona pieces only. Emotes use `persona.offer.title`, checked by EMOTE/104. A companion needs `persona.offer.title`.
 
 Fix: add the key with the display name of the piece.
 
@@ -74,7 +75,7 @@ A piece with geometry does not supply a variant for every body shape the game ca
 - `persona_arms` and `persona_legs` need both sides, `right` and `left`, for each combination.
 - No other piece type needs arm sizes or sides.
 
-An entry that omits `arm_size` or `side` counts for every arm size or side.
+An entry that omits `arm_size` or `side` counts for every arm size or side. An entry that omits `body_size` counts for no body size.
 
 Fix: add a `geometry_sources` entry for each missing combination and define the matching geometry.
 
@@ -96,21 +97,21 @@ Fix: set `piece_id` to a valid GUID, generating a new one if the piece has none.
 
 ## PERSONA/203 piece-name-mismatch
 
-The `piece_name` value differs from the name of the `.meta.json` file without the extension.
+The `piece_name` value differs from the name of the `.meta.json` file without the extension. For a companion the namespace and colon are removed from `piece_name` first, so `spright:ghost` matches `ghost.meta.json`.
 
 Fix: rename the file or change `piece_name` so the two match.
 
 ## PERSONA/204 piece-type-unknown
 
-The `piece_type` value is not one of the known piece types: `persona_top`, `persona_bottom`, `persona_high_pants`, `persona_dress`, `persona_outerwear`, `persona_hood`, `persona_head`, `persona_hand`, `persona_feet`, `persona_face_accessory`, `persona_back`, `persona_arms`, `persona_legs`, `persona_skin`, `persona_hair`, `persona_eyes`, `persona_mouth`, `persona_facial_hair`, `persona_capes`, `persona_emote`.
+The `piece_type` value is not one of the known piece types: `persona_top`, `persona_bottom`, `persona_high_pants`, `persona_dress`, `persona_outerwear`, `persona_hood`, `persona_head`, `persona_hand`, `persona_feet`, `persona_face_accessory`, `persona_back`, `persona_arms`, `persona_legs`, `persona_skin`, `persona_hair`, `persona_eyes`, `persona_mouth`, `persona_facial_hair`, `persona_capes`, `persona_emote`, `persona_coco`.
 
 Fix: set `piece_type` to one of these values.
 
 ## PERSONA/205 identifier-invalid
 
-The piece identifier uses a character outside letters, digits, underscore, period, and hyphen, or ends in a period.
+The piece identifier uses a character outside letters, digits, underscore, period, and hyphen, or ends in a period. A companion identifier must be a namespace and a name separated by a colon, such as `spright:ghost`, with only lower case letters, digits, and underscore.
 
-Fix: change the identifier to use only those characters and not end in a period.
+Fix: change the identifier to use only the allowed characters and form.
 
 ## PERSONA/206 texture-name-not-lowercase
 
@@ -138,7 +139,7 @@ Fix: export the texture again at a width of 32 pixels.
 
 ## PERSONA/210 geometry-texture-size-invalid
 
-A texture listed in a `geometry_sources` entry is not square, or its side is not a power of two. Persona pieces only.
+A texture listed in a `geometry_sources` entry is not square, or its side is not a power of two. A texture with `animated` set to true is a flipbook whose height is a multiple of the frame size, so it is not checked here. PERSONA/211 checks it. Persona pieces only.
 
 Fix: export the texture again at a square power of two size.
 
@@ -241,3 +242,9 @@ Fix: remove the zone from one of the two levels so each zone is set in one place
 The `piece_type` is a base body type partners cannot submit: `persona_skin`, `persona_hair`, `persona_eyes`, `persona_mouth`, `persona_facial_hair`, or `persona_capes`.
 
 Fix: change the piece to a submittable piece type, or remove it from the pack.
+
+## PERSONA/702 piece-name-type-suffix-missing
+
+The `piece_name` does not end with an underscore and the `piece_type`, such as `spright_hat_persona_head`. Applies to the piece types the naming rule lists: `persona_top`, `persona_bottom`, `persona_back`, `persona_outerwear`, `persona_hand`, `persona_feet`, `persona_face_accessory`, `persona_head`, `persona_arms`, and `persona_legs`. Persona pieces only.
+
+Fix: rename the piece to `<name>_<piece_type>`, and rename the meta file and art files to match.

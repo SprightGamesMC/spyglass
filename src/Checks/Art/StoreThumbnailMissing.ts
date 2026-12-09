@@ -12,6 +12,7 @@ export default class StoreThumbnailMissing extends ArtRoleMissingCheck {
         standard: "name" + ArtLimits.THUMBNAIL_SUFFIX + ArtLimits.FIRST_INDEX + "." + ArtLimits.JPG_EXTENSION,
         persona: "id" + ArtLimits.THUMBNAIL_SUFFIX + ArtLimits.FIRST_INDEX + "." + ArtLimits.PNG_EXTENSION,
         emote: "id" + ArtLimits.THUMBNAIL_SUFFIX.toLowerCase() + ArtLimits.FIRST_INDEX + "." + ArtLimits.PNG_EXTENSION,
+        companion: "name" + ArtLimits.THUMBNAIL_SUFFIX.toLowerCase() + ArtLimits.FIRST_INDEX + "." + ArtLimits.PNG_EXTENSION,
     };
 
     readonly definition: CheckDefinition = {

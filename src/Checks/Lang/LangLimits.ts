@@ -11,7 +11,14 @@ export default abstract class LangLimits {
     static readonly KEY_PATTERN = /^[A-Za-z0-9._:-]+$/;
     static readonly KEY_DISALLOWED_CHARACTER = /[^A-Za-z0-9._:-]/;
     static readonly KEY_ALLOWED_CHARACTERS = "letters, digits, ., _, :, or -";
-    static readonly TOKEN_SEPARATOR = /[^a-z0-9]+/;
+    static readonly TOKEN_SEPARATOR = /[^\p{L}\p{M}\p{N}]+/u;
+    static readonly WORD_CHARACTERS = /^[\p{L}\p{M}\p{N}]+$/u;
+    static readonly NO_SPACE_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Hangul}]/u;
+    static readonly LOCALE_CASE_LANGUAGES: readonly string[] = ["tr"];
+    static readonly LANGUAGE_SEPARATOR = "_";
+    static readonly WORD_START = "(?<![\\p{L}\\p{M}\\p{N}])";
+    static readonly WORD_END = "(?![\\p{L}\\p{M}\\p{N}])";
+    static readonly REGEX_SYNTAX_CHARACTER = /[.*+?^${}()|[\]\\/]/g;
     static readonly ENTITY_KEY_PREFIX = "entity.";
     static readonly SPAWN_EGG_KEY_PREFIX = "item.spawn_egg.entity.";
     static readonly ITEM_KEY_PREFIX = "item.";

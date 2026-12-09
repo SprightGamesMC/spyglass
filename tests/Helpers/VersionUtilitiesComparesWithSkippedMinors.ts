@@ -11,7 +11,6 @@ export default abstract class VersionUtilitiesComparesWithSkippedMinors {
             version: ModelFixture.FICTIONAL_GAME_VERSION,
             below: false,
             above: false,
-            majorMinorBelow: false,
             majorMinorAbove: false,
         },
         {
@@ -19,7 +18,6 @@ export default abstract class VersionUtilitiesComparesWithSkippedMinors {
             version: "10.29.0",
             below: false,
             above: false,
-            majorMinorBelow: false,
             majorMinorAbove: false,
         },
         {
@@ -27,7 +25,6 @@ export default abstract class VersionUtilitiesComparesWithSkippedMinors {
             version: "10.28.0",
             below: true,
             above: false,
-            majorMinorBelow: true,
             majorMinorAbove: false,
         },
         {
@@ -35,7 +32,6 @@ export default abstract class VersionUtilitiesComparesWithSkippedMinors {
             version: "10.31.0",
             below: false,
             above: true,
-            majorMinorBelow: false,
             majorMinorAbove: true,
         },
         {
@@ -43,15 +39,20 @@ export default abstract class VersionUtilitiesComparesWithSkippedMinors {
             version: "10.30.30",
             below: false,
             above: true,
-            majorMinorBelow: false,
             majorMinorAbove: false,
         },
         {
-            name: "10.30.10 is a patch below 10.30.20 within the same minor",
-            version: "10.30.10",
-            below: true,
+            name: "10.29.90 is a patch of the previous minor of 10.30.20 and is allowed",
+            version: "10.29.90",
+            below: false,
             above: false,
-            majorMinorBelow: false,
+            majorMinorAbove: false,
+        },
+        {
+            name: "10.30.10 is a patch below 10.30.20 within the same minor and is allowed",
+            version: "10.30.10",
+            below: false,
+            above: false,
             majorMinorAbove: false,
         },
         {
@@ -59,7 +60,6 @@ export default abstract class VersionUtilitiesComparesWithSkippedMinors {
             version: "11.0.0",
             below: false,
             above: true,
-            majorMinorBelow: false,
             majorMinorAbove: true,
         },
         {
@@ -67,7 +67,6 @@ export default abstract class VersionUtilitiesComparesWithSkippedMinors {
             version: "9.9.0",
             below: true,
             above: false,
-            majorMinorBelow: true,
             majorMinorAbove: false,
         },
     ];
@@ -79,7 +78,6 @@ export default abstract class VersionUtilitiesComparesWithSkippedMinors {
         return {
             below: VersionUtilities.isBelowCurrent(version, current),
             above: VersionUtilities.isAboveCurrent(version, current),
-            majorMinorBelow: VersionUtilities.isMajorMinorBelow(version, current),
             majorMinorAbove: VersionUtilities.isMajorMinorAbove(version, current),
         };
     }

@@ -4,6 +4,7 @@ import VanillaLoader from "../../src/Loaders/VanillaLoader.js";
 
 export default abstract class VersionFetcherFallsBackWhenLookupFails {
     static readonly REACHABLE_GAME_VERSION = "10.30.20";
+    static readonly UNREACHABLE_MODULE = "@minecraft/server-ui";
     private static readonly REACHABLE_RELEASE = "10.30.20.1";
     private static readonly REACHABLE_BETA = "10.30.20-beta";
     private static readonly GAME_VERSION_FILE_NAME = "version.json";
@@ -12,12 +13,12 @@ export default abstract class VersionFetcherFallsBackWhenLookupFails {
         return VanillaLoader.sourceGameVersion();
     }
 
-    static async lookup(reachable: boolean): Promise<LookupResult> {
+    static async lookup(reachable: boolean, unreachableModule?: string): Promise<LookupResult> {
         const notices: string[] = [];
         const original = globalThis.fetch;
 
         globalThis.fetch = reachable
-            ? VersionFetcherFallsBackWhenLookupFails.respondingFetch()
+            ? VersionFetcherFallsBackWhenLookupFails.respondingFetch(unreachableModule)
             : VersionFetcherFallsBackWhenLookupFails.failingFetch();
 
         try {
@@ -37,8 +38,12 @@ export default abstract class VersionFetcherFallsBackWhenLookupFails {
         }
     }
 
-    private static respondingFetch(): typeof fetch {
+    private static respondingFetch(unreachableModule?: string): typeof fetch {
         return ((input: Parameters<typeof fetch>[0]): Promise<Response> => {
+            if (unreachableModule !== undefined && String(input).endsWith(unreachableModule)) {
+                return Promise.reject(new Error("The host could not be reached"));
+            }
+
             const body = String(input).endsWith(VersionFetcherFallsBackWhenLookupFails.GAME_VERSION_FILE_NAME)
                 ? { latest: { version: VersionFetcherFallsBackWhenLookupFails.REACHABLE_RELEASE } }
                 : { "dist-tags": { beta: VersionFetcherFallsBackWhenLookupFails.REACHABLE_BETA } };

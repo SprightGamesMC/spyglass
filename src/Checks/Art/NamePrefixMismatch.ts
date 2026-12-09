@@ -40,9 +40,11 @@ export default class NamePrefixMismatch extends Check {
     }
 
     async run(context: CheckContext): Promise<Finding[]> {
-        const entries = ArtFileRoles.classifyAll(context.model).filter((entry) => entry.role !== "unknown");
         const identity = await PersonaIdentifierLoader.load(context);
-        const identifier = identity?.pieceName;
+        const entries = ArtFileRoles.classifyAll(context.model, ArtFileRoles.nameKind(identity)).filter(
+            (entry) => entry.role !== "unknown" && entry.role !== "animation_gif"
+        );
+        const identifier = ArtFileRoles.artName(identity);
 
         if (identifier !== undefined) {
             return this.reportDifferences(entries, identifier, "piece identifier " + identifier);

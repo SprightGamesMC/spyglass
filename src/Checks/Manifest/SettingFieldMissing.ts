@@ -20,11 +20,11 @@ export default class SettingFieldMissing extends ManifestCheck {
 
         ManifestLoader.settings(manifest).forEach((setting, index) => {
             const type = typeof setting.type === "string" ? setting.type : "";
-            const required = ManifestLimits.SETTING_REQUIRED_FIELDS[type];
-
-            if (required === undefined) {
+            if (!Object.hasOwn(ManifestLimits.SETTING_REQUIRED_FIELDS, type)) {
                 return;
             }
+
+            const required = ManifestLimits.SETTING_REQUIRED_FIELDS[type];
 
             for (const field of required) {
                 if (setting[field] !== undefined) {

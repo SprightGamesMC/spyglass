@@ -24,7 +24,7 @@ export default class MinEngineVersionBelowCurrent extends ManifestCheck {
         const minEngineVersion = ManifestLoader.minEngineVersion(manifest);
         const current = context.loaders.currentGameVersion;
 
-        if (minEngineVersion === undefined || !VersionUtilities.isMajorMinorBelow(minEngineVersion, current)) {
+        if (minEngineVersion === undefined || !VersionUtilities.isBelowCurrent(minEngineVersion, current)) {
             return [];
         }
 

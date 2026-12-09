@@ -43,9 +43,9 @@ Runs for: persona. Only packs whose meta `piece_type` is `persona_emote`. The ma
 ## Definitions
 
 - Vector: a channel value or keyframe value with 3 components. A single value is the same value on all 3 components. A string that contains a decimal number, such as `"1.5"`, is a number.
-- Keyframed channel: a channel whose value is an object with times as keys. A channel whose value is one vector has no keyframes.
+- Keyframed channel: a channel whose value is an object with times as keys. A key that is not a finite number is not a keyframe. A channel whose value is one vector has no keyframes.
 - Animation end: the larger of `animation_length` and the last keyframe time.
-- Sampling: for each pair of adjacent keyframes, values are evaluated from the `post` value of the first keyframe to the `pre` value of the second. Samples are at both keyframe times and at every multiple of 1/24 second between them. Times after 3600 seconds are not sampled, and EMOTE/401 reports those animations.
+- Sampling: for each pair of adjacent keyframes, values are evaluated from the `post` value of the first keyframe to the `pre` value of the second. Samples are at both keyframe times and at every multiple of 1/24 second between them. Times before 0 between keyframes are not sampled. Times after 3600 seconds are not sampled, and EMOTE/401 reports those animations.
 - Interpolation: linear by default. A segment is catmullrom when either of its keyframes has `lerp_mode` `catmullrom`, the same as the preview in Blockbench. The outer control points are the neighbor keyframes. At the first and last keyframe, and at a keyframe with different `pre` and `post` values, the end keyframe is repeated as the outer control point.
 - Tolerance: sampled values between keyframes have a tolerance of `0.001`. Keyframe values have no tolerance.
 - A segment with a vector that is not numeric at a keyframe or an outer control point is not sampled. EMOTE/211 and EMOTE/212 report that vector.

@@ -12,6 +12,8 @@ export default abstract class TextureFormat {
     static readonly TERRAIN_TEXTURE_PATH = "textures/terrain_texture.json";
     static readonly ITEM_TEXTURE_PATH = "textures/item_texture.json";
     static readonly TEXTURE_SET_ROOT = "minecraft:texture_set";
+    static readonly TEXTURE_SET_SUFFIX = ".texture_set.json";
+    static readonly COLOR_LAYER = "color";
     static readonly COMPANION_LAYERS: readonly string[] = [
         "metalness_emissive_roughness",
         "metalness_emissive_roughness_subsurface",
@@ -19,7 +21,7 @@ export default abstract class TextureFormat {
         "heightmap",
     ];
     static readonly MER_LAYERS: readonly string[] = ["metalness_emissive_roughness", "metalness_emissive_roughness_subsurface"];
-    static readonly TEXTURE_SET_LAYERS: readonly string[] = ["color", ...TextureFormat.COMPANION_LAYERS];
+    static readonly TEXTURE_SET_LAYERS: readonly string[] = [TextureFormat.COLOR_LAYER, ...TextureFormat.COMPANION_LAYERS];
     static readonly COLOR_PREFIX = "#";
     static readonly ENGINE_ATLAS_PREFIX = "atlas.";
 

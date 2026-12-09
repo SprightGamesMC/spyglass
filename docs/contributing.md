@@ -15,6 +15,9 @@ npm run test:unit run the unit tests without building
 npm run build     compile to dist/
 npm run vanilla   rebuild src/Data/VanillaHashes.json from the newest samples release tag
 npm run vanilla:check   exit 1 when a newer samples release tag exists
+npm run words -- --export <file>   write the LANG/701 to 703 word lists to a JSON file outside the repository
+npm run words -- --import <file>   rebuild src/Data/ProfanityWords.ts and SensitiveTopicWords.ts from that file
+npm run words -- --check <folder>   list every word list match in the .lang files of a vanilla data folder
 ```
 
 `.nvmrc` contains the Node version used for development and CI. CI runs `lint`, `test`, and a dry run of `npm pack` on pull requests to `main` and on every push to `main`, on Node 22 and 24, on Linux and Windows. Never edit `dist/`.
@@ -67,7 +70,7 @@ A check is removed only when the game no longer has the thing it checks. Delete 
 - One uppercase word, full spelling.
 - Rough size 5 to 40 checks. Over 40, split by subject. Never renumber.
 - Rules every definition file shares, such as `format_version`, schema, and the `minecraft:` namespace, are in `DEFINITION`. A group named after one file type contains only rules specific to that type. The expected version per file type is data in `DefinitionLimits.ts`, not a separate check.
-- Severity is fixed. No option changes it. `--fail-on` decides, and its default does not change with layout.
+- Each check has one default severity. No layout or content type changes it. Only `--severity` and the `severity` config key override it. `--fail-on` decides the exit code, and its default does not change with layout.
 - Config comes from the working directory or `--config` only, never from the content under validation.
 
 ## Conventions test
@@ -140,9 +143,9 @@ Semantic Versioning. The public interface is the command line in `docs/cli.md`, 
 
 Adding a field to the JSON report is minor and does not change `schema_version`. Text output is not part of the stable interface.
 
-`CHANGELOG.md` has an `Unreleased` section at the top with `Added`, `Changed`, `Fixed`, and `Removed` headings. Every pull request adds a line there.
+`CHANGELOG.md` has no `Unreleased` section. Every pull request adds its lines under the heading of the next version, with `Added`, `Changed`, `Fixed`, and `Removed` headings. The next version is the version in `package.json` increased by the table above. When the top heading is already newer than `package.json`, add the lines there, and raise that heading when the change needs a larger increase.
 
-Release: move `Unreleased` to a version heading, set the same version in `package.json`, `Main.TOOL_VERSION`, and the `$schema` URL in `README.md`, commit as `CHANGE | Release 1.2.0`, tag `v1.2.0`, push the tag. The publish workflow runs `lint` and `test` and publishes to npm with provenance.
+Release: set the version of the top heading in `package.json`, `Main.TOOL_VERSION`, and the `$schema` URL in `README.md`, commit as `CHANGE | Release 1.2.0`, tag `v1.2.0`, push the tag. The publish workflow runs `lint` and `test` and publishes to npm with provenance.
 
 The workflow authenticates with npm trusted publishing. GitHub Actions proves the run came from this repository and this workflow file, and npm returns a short lived credential. There is no npm token in the repository secrets, and the workflow file name is part of the trust record, so renaming `publish.yml` breaks publishing until the record is updated with `npm trust github`.
 

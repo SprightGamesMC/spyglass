@@ -15,6 +15,12 @@ export default abstract class AddonCatalogVanillaOverrideReportsVanillaBlockKey 
             expectedKeys: [],
         },
         {
+            name: "entry dirt names the vanilla block even when the block spright_cave:dirt is defined",
+            catalog: { dirt: { textures: "dirt" } },
+            definedBlocks: ["spright_cave:dirt"],
+            expectedKeys: ["dirt"],
+        },
+        {
             name: "entries stone and minecraft:dirt are vanilla block names with no defined block",
             catalog: { stone: { textures: "stone" }, "minecraft:dirt": { textures: "dirt" } },
             definedBlocks: [],

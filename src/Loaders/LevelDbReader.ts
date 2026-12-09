@@ -1,4 +1,4 @@
-import type { LevelDbRecords, TableBlockHandle } from "../Types/WorldTypes.js";
+import type { LevelDbState, TableBlockHandle } from "../Types/WorldTypes.js";
 import zlib from "node:zlib";
 
 export default abstract class LevelDbReader {
@@ -31,8 +31,13 @@ export default abstract class LevelDbReader {
     private static readonly VARINT_VALUE_MASK = 0x7f;
     private static readonly VARINT_CONTINUE_MASK = 0x80;
     private static readonly VARINT_SHIFT = 7;
+    private static readonly SEQUENCE_SHIFT = 8n;
 
-    static readTable(bytes: Uint8Array, records: LevelDbRecords): void {
+    static createState(): LevelDbState {
+        return { records: new Map(), sequences: new Map(), recordPaths: new Map(), currentPath: "" };
+    }
+
+    static readTable(bytes: Uint8Array, state: LevelDbState): void {
         if (bytes.length < LevelDbReader.TABLE_FOOTER_LENGTH || !LevelDbReader.hasTableSignature(bytes)) {
             throw new Error("Table file has no valid footer");
         }
@@ -54,14 +59,14 @@ export default abstract class LevelDbReader {
             const block = LevelDbReader.readBlock(bytes, handle);
 
             LevelDbReader.readBlockEntries(block, (internalKey, value) => {
-                LevelDbReader.applyInternalKey(internalKey, value, records);
+                LevelDbReader.applyInternalKey(internalKey, value, state);
             });
         }
     }
 
-    static readLog(bytes: Uint8Array, records: LevelDbRecords): void {
+    static readLog(bytes: Uint8Array, state: LevelDbState): void {
         let offset = LevelDbReader.DATA_START_OFFSET;
-        let pending: Uint8Array | undefined;
+        let pending: Uint8Array[] | undefined;
 
         while (offset + LevelDbReader.LOG_RECORD_HEADER_LENGTH <= bytes.length) {
             const remainingInBlock = LevelDbReader.LOG_BLOCK_SIZE - (offset % LevelDbReader.LOG_BLOCK_SIZE);
@@ -87,12 +92,12 @@ export default abstract class LevelDbReader {
             offset = end;
 
             if (type === LevelDbReader.LOG_RECORD_FULL) {
-                LevelDbReader.readBatch(fragment, records);
+                LevelDbReader.readBatch(fragment, state);
                 continue;
             }
 
             if (type === LevelDbReader.LOG_RECORD_FIRST) {
-                pending = fragment;
+                pending = [fragment];
                 continue;
             }
 
@@ -104,10 +109,10 @@ export default abstract class LevelDbReader {
                 throw new Error("Log continuation record without a start at offset " + offset);
             }
 
-            pending = LevelDbReader.concat(pending, fragment);
+            pending.push(fragment);
 
             if (type === LevelDbReader.LOG_RECORD_LAST) {
-                LevelDbReader.readBatch(pending, records);
+                LevelDbReader.readBatch(Buffer.concat(pending), state);
                 pending = undefined;
             }
         }
@@ -143,8 +148,13 @@ export default abstract class LevelDbReader {
         return key;
     }
 
-    private static readBatch(batch: Uint8Array, records: LevelDbRecords): void {
+    private static readBatch(batch: Uint8Array, state: LevelDbState): void {
+        if (batch.length < LevelDbReader.LOG_BATCH_HEADER_LENGTH) {
+            throw new Error("Log batch is shorter than its header");
+        }
+
         const cursor = { offset: LevelDbReader.LOG_BATCH_HEADER_LENGTH };
+        let sequence = new DataView(batch.buffer, batch.byteOffset, batch.byteLength).getBigUint64(LevelDbReader.DATA_START_OFFSET, true);
 
         while (cursor.offset < batch.length) {
             const entryType = batch[cursor.offset];
@@ -154,7 +164,8 @@ export default abstract class LevelDbReader {
             const key = LevelDbReader.readLengthPrefixed(batch, cursor);
 
             if (entryType === LevelDbReader.ENTRY_DELETE) {
-                records.delete(LevelDbReader.keyOf(key));
+                LevelDbReader.applyEntry(state, LevelDbReader.keyOf(key), sequence, undefined);
+                sequence += 1n;
                 continue;
             }
 
@@ -164,11 +175,12 @@ export default abstract class LevelDbReader {
 
             const value = LevelDbReader.readLengthPrefixed(batch, cursor);
 
-            records.set(LevelDbReader.keyOf(key), value);
+            LevelDbReader.applyEntry(state, LevelDbReader.keyOf(key), sequence, value);
+            sequence += 1n;
         }
     }
 
-    private static applyInternalKey(internalKey: Uint8Array, value: Uint8Array, records: LevelDbRecords): void {
+    private static applyInternalKey(internalKey: Uint8Array, value: Uint8Array, state: LevelDbState): void {
         if (internalKey.length < LevelDbReader.INTERNAL_KEY_SUFFIX_LENGTH) {
             throw new Error("Table entry key is shorter than its sequence suffix");
         }
@@ -176,13 +188,28 @@ export default abstract class LevelDbReader {
         const userKeyLength = internalKey.length - LevelDbReader.INTERNAL_KEY_SUFFIX_LENGTH;
         const entryType = internalKey[userKeyLength];
         const key = LevelDbReader.keyOf(internalKey.subarray(0, userKeyLength));
+        const suffix = new DataView(internalKey.buffer, internalKey.byteOffset + userKeyLength, LevelDbReader.INTERNAL_KEY_SUFFIX_LENGTH);
+        const sequence = suffix.getBigUint64(LevelDbReader.DATA_START_OFFSET, true) >> LevelDbReader.SEQUENCE_SHIFT;
 
-        if (entryType === LevelDbReader.ENTRY_DELETE) {
-            records.delete(key);
+        LevelDbReader.applyEntry(state, key, sequence, entryType === LevelDbReader.ENTRY_DELETE ? undefined : value);
+    }
+
+    private static applyEntry(state: LevelDbState, key: string, sequence: bigint, value: Uint8Array | undefined): void {
+        const appliedSequence = state.sequences.get(key);
+
+        if (appliedSequence !== undefined && appliedSequence >= sequence) {
             return;
         }
 
-        records.set(key, value);
+        state.sequences.set(key, sequence);
+        state.recordPaths.set(key, state.currentPath);
+
+        if (value === undefined) {
+            state.records.delete(key);
+            return;
+        }
+
+        state.records.set(key, value);
     }
 
     private static readBlock(bytes: Uint8Array, handle: TableBlockHandle): Uint8Array {
@@ -297,14 +324,5 @@ export default abstract class LevelDbReader {
         const start = bytes.length - LevelDbReader.TABLE_SIGNATURE.length;
 
         return LevelDbReader.TABLE_SIGNATURE.every((byte, index) => bytes[start + index] === byte);
-    }
-
-    private static concat(left: Uint8Array, right: Uint8Array): Uint8Array {
-        const joined = new Uint8Array(left.length + right.length);
-
-        joined.set(left);
-        joined.set(right, left.length);
-
-        return joined;
     }
 }

@@ -15,6 +15,10 @@ export default class PackFolderCountInvalid extends Check {
         description: "More than one pack folder under behavior_packs or resource_packs",
     };
 
+    private static describeFolder(parent: string): string {
+        return parent === "" ? "The input root" : "Folder " + parent;
+    }
+
     async run(context: CheckContext): Promise<Finding[]> {
         const byParent = new Map<string, Pack[]>();
 
@@ -40,7 +44,11 @@ export default class PackFolderCountInvalid extends Check {
             for (const pack of group) {
                 findings.push(
                     this.finding(
-                        "Folder " + parent + " contains " + group.length + " packs, expected " + MarketplaceLimits.PACKS_PER_FOLDER,
+                        PackFolderCountInvalid.describeFolder(parent) +
+                            " contains " +
+                            group.length +
+                            " packs, expected " +
+                            MarketplaceLimits.PACKS_PER_FOLDER,
                         pack.root,
                         pack.root
                     )

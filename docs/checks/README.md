@@ -58,6 +58,7 @@ Skip a whole category inside a group with a range: `--skip TEXTURE/400-499`.
 | [SKIN](skin.md) | `skins.json` and skin textures |
 | [PERSONA](persona.md) | Persona piece meta, textures, tint maps, geometry, zones. Persona pieces and emotes |
 | [EMOTE](emote.md) | Emote animation file, bones, pose, movement limits, chat strings. Packs whose `piece_type` is `persona_emote` |
+| [COMPANION](companion.md) | Companion animations, geometry, client entity texture, and export limits. Packs whose `piece_type` is `persona_coco` |
 | [MARKETPLACE](marketplace.md) | Submission zip folder structure and cross pack consistency |
 | [ART](art.md) | Marketing Art and Store Art files |
 | [ADDON](addon.md) | Add-on rules. Creator folder layout, one BP and one RP, namespaced ids, size and count limits, blocked commands |
@@ -70,7 +71,7 @@ Skip a whole category inside a group with a range: `--skip TEXTURE/400-499`.
 | `world` | Same as `addon` without ADDON, plus WORLD, CHUNK, SKIN. SKIN/401, SKIN/402, and SKIN/403 are skipped |
 | `skin` | FILE, PACK, MANIFEST, LANG, TEXTURE, SKIN |
 | `texture` | FILE, PACK, MANIFEST, LANG, TEXTURE, MODEL, SOUND, PARTICLE, ENTITY, BLOCK, DEFINITION, TEXTUREPACK |
-| `persona` | FILE, PACK, MANIFEST, LANG, PERSONA, EMOTE |
+| `persona` | FILE, PACK, MANIFEST, LANG, PERSONA, EMOTE, COMPANION |
 
 `--layout marketplace` adds MARKETPLACE and ART for every content type. Some checks in shared groups skip one content type where the rule does not apply. Each such check says so on its page.
 

@@ -83,6 +83,37 @@ export default abstract class NotInTextureListReportsUnlistedTexture {
             expectedIds: [NotInTextureListReportsUnlistedTexture.ID],
             expectedPaths: ["RP/textures/ui/tab.png"],
         },
+        {
+            name: "stone.png is missing from an empty texture_list.json because an empty list is still a list",
+            files: TextureFixture.resourcePack({
+                "textures/texture_list.json": [],
+                "textures/blocks/stone.png": TextureFixture.png(16, 16),
+            }),
+            expectedIds: [NotInTextureListReportsUnlistedTexture.ID],
+            expectedPaths: ["RP/textures/blocks/stone.png"],
+        },
+        {
+            name: "rail_normal.png is a color texture because vanilla has a texture set at its path, so it is missing from texture_list.json",
+            files: TextureFixture.resourcePack({
+                "textures/texture_list.json": ["textures/blocks/stone"],
+                "textures/blocks/stone.png": TextureFixture.png(16, 16),
+                "textures/blocks/rail_normal.png": TextureFixture.png(16, 16),
+            }),
+            options: { vanilla: { files: { "textures/blocks/rail_normal.texture_set.json": "1" }, properties: {} } },
+            expectedIds: [NotInTextureListReportsUnlistedTexture.ID],
+            expectedPaths: ["RP/textures/blocks/rail_normal.png"],
+        },
+        {
+            name: "book_normal.png is a color texture because a texture set in the pack lists it as color, so it is missing from texture_list.json",
+            files: TextureFixture.resourcePack({
+                "textures/texture_list.json": ["textures/blocks/stone"],
+                "textures/blocks/stone.png": TextureFixture.png(16, 16),
+                "textures/items/book_normal.png": TextureFixture.png(16, 16),
+                "textures/items/book_normal.texture_set.json": { "minecraft:texture_set": { color: "book_normal" } },
+            }),
+            expectedIds: [NotInTextureListReportsUnlistedTexture.ID],
+            expectedPaths: ["RP/textures/items/book_normal.png"],
+        },
     ];
 
     static run(entry: NotInTextureListReportsUnlistedTextureCase): Promise<FindingSummary> {

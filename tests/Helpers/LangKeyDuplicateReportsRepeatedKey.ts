@@ -17,6 +17,15 @@ export default abstract class LangKeyDuplicateReportsRepeatedKey {
             expectedPaths: [],
         },
         {
+            name: "item.x.name and item.x.name followed by a space are different keys because a space before the = is part of the key",
+            files: LangFixture.resourcePack({
+                "languages.json": ["en_US"],
+                "en_US.lang": "item.x.name=Sword\nitem.x.name =Blade",
+            }),
+            expectedIds: [],
+            expectedPaths: [],
+        },
+        {
             name: "item.x.name is written twice in one file",
             files: LangFixture.resourcePack({
                 "languages.json": ["en_US"],

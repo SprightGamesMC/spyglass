@@ -30,6 +30,12 @@ export default abstract class FileDirectlyInTypeFolderReportsFileUnderTypeFolder
             expectedPaths: [AddonFixture.BP + "loot_tables/chest.json"],
         },
         {
+            name: "chest.json directly in a folder named constructor is a file directly in a type folder",
+            packType: "behavior",
+            paths: ["constructor/chest.json"],
+            expectedPaths: [AddonFixture.BP + "constructor/chest.json"],
+        },
+        {
             name: "texture directly in the textures folder of a subpack is a file directly in a type folder",
             packType: "resource",
             paths: ["subpacks/tier2/textures/a.png"],

@@ -15,14 +15,15 @@ export default class NotInTextureList extends Check {
         description: "Texture missing from texture_list.json",
     };
 
-    private static listedFor(byScope: Map<string, Set<string>>, image: TextureImage): Set<string> {
-        const base = byScope.get(TextureListLoader.BASE_SCOPE) ?? new Set<string>();
+    private static listedFor(byScope: Map<string, Set<string>>, image: TextureImage): Set<string> | undefined {
+        const base = byScope.get(TextureListLoader.BASE_SCOPE);
+        const subpack = image.subpackFolder === undefined ? undefined : byScope.get(image.subpackFolder.toLowerCase());
 
-        if (image.subpackFolder === undefined) {
-            return base;
+        if (base === undefined && subpack === undefined) {
+            return undefined;
         }
 
-        return new Set([...base, ...(byScope.get(image.subpackFolder.toLowerCase()) ?? [])]);
+        return new Set([...(base ?? []), ...(subpack ?? [])]);
     }
 
     async run(context: CheckContext): Promise<Finding[]> {
@@ -34,7 +35,7 @@ export default class NotInTextureList extends Check {
             for (const image of memory.images) {
                 const listed = NotInTextureList.listedFor(byScope, image);
 
-                if (listed.size === 0) {
+                if (listed === undefined) {
                     continue;
                 }
 

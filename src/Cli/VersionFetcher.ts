@@ -105,20 +105,26 @@ export default abstract class VersionFetcher {
 
     private static async fetchBetaModuleVersions(notice: NoticeLogger): Promise<Record<string, string>> {
         const versions: Record<string, string> = {};
+        const results = await Promise.allSettled(
+            VersionFetcher.BETA_MODULES.map((moduleName) => VersionFetcher.fetchBetaModule(moduleName))
+        );
 
-        try {
-            const found = await Promise.all(VersionFetcher.BETA_MODULES.map((moduleName) => VersionFetcher.fetchBetaModule(moduleName)));
-
-            for (const entry of found) {
-                if (entry !== undefined) {
-                    versions[entry.moduleName] = entry.version;
-                }
+        results.forEach((result, index) => {
+            if (result.status === "rejected") {
+                notice.summary(
+                    "Could not look up the current beta module versions for " +
+                        VersionFetcher.BETA_MODULES[index] +
+                        ": " +
+                        VersionFetcher.reasonOf(result.reason) +
+                        ". SCRIPT/501 reports nothing for this module"
+                );
+                return;
             }
-        } catch (error) {
-            notice.summary(
-                "Could not look up the current beta module versions: " + VersionFetcher.reasonOf(error) + ". SCRIPT/501 reports nothing"
-            );
-        }
+
+            if (result.value !== undefined) {
+                versions[result.value.moduleName] = result.value.version;
+            }
+        });
 
         return versions;
     }

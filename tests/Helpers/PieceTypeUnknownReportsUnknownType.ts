@@ -12,6 +12,7 @@ export default abstract class PieceTypeUnknownReportsUnknownType {
             files: PersonaFixture.pieceFiles({ metaOverrides: { piece_type: "persona_wings" } }),
             expectedIds: ["PERSONA/204"],
         },
+        { name: "persona_coco is the known piece type of a companion", files: PersonaFixture.companionFiles(), expectedIds: [] },
     ];
 
     static run(entry: PieceTypeUnknownReportsUnknownTypeCase): Promise<Finding[]> {

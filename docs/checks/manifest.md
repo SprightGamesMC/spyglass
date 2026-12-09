@@ -132,9 +132,9 @@ Fix: remove the field.
 
 ## MANIFEST/209 module-type-invalid
 
-A module `type` is missing or not one of `persona_piece`, `world_template`, `skin_pack`, `data`, `script`, `resources`. Case is ignored.
+A module `type` is missing or not one of `persona_piece`, `world_template`, `skin_pack`, `data`, `script`, `resources`. Case is ignored. The old script module type `javascript` is reported. Discovery still treats a pack with a `javascript` module as a behavior pack, so the other behavior pack checks run on it.
 
-Fix: set the module `type` to a known value.
+Fix: set the module `type` to a known value. Use `script` in place of `javascript`.
 
 ## MANIFEST/210 dependency-identifier-ambiguous
 
@@ -204,7 +204,7 @@ Fix: resize the icon to an allowed square size.
 
 ## MANIFEST/301 dependency-not-found
 
-A dependency `uuid` does not match the header uuid of any pack in the input, whatever its type. Only the dependencies of behavior packs and resource packs are checked. Dependencies by `module_name` are not checked here, nor is a uuid of a scripting API module, which is MANIFEST/506.
+A dependency `uuid` does not match the header uuid of any pack in the input, whatever its type. The header uuid is read from every manifest that can be parsed, including a manifest that MANIFEST/201 reports. Only the dependencies of behavior packs and resource packs are checked. Dependencies by `module_name` are not checked here, nor is a uuid of a scripting API module, which is MANIFEST/506.
 
 Fix: correct the dependency `uuid`, or include the missing pack in the project.
 

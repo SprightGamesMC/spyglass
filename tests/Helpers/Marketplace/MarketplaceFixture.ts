@@ -11,6 +11,8 @@ export default abstract class MarketplaceFixture {
     static readonly LOWER_NAME = "testpack";
     static readonly PIECE_ID = "my.piece";
     static readonly EMOTE_ID = "em_wave";
+    static readonly COMPANION_NAME = "ghost";
+    static readonly COMPANION_ID = "spright:ghost";
     static readonly BEHAVIOR_ROOT = "Content/behavior_packs/BP_TST";
     static readonly RESOURCE_ROOT = "Content/resource_packs/RP_TST";
     static readonly WORLD_ROOT = "Content/world_template";
@@ -33,6 +35,8 @@ export default abstract class MarketplaceFixture {
     static readonly APPROVAL_SHEET = MarketplaceFixture.marketingPath(MarketplaceFixture.PIECE_ID + "_ApprovalSheet.png");
     static readonly PERSONA_THUMBNAIL = MarketplaceFixture.storePath(MarketplaceFixture.PIECE_ID + "_Thumbnail_0.png");
     static readonly EMOTE_GIF = MarketplaceFixture.marketingPath(MarketplaceFixture.EMOTE_ID + ".gif");
+    static readonly COMPANION_APPROVAL_SHEET = MarketplaceFixture.marketingPath(MarketplaceFixture.COMPANION_NAME + "_ApprovalSheet.png");
+    static readonly COMPANION_HIDE_GIF = MarketplaceFixture.marketingPath("animations/hide.gif");
     static readonly PREVIEW_GIF = ImageBytes.gif({ width: 64, height: 64 });
     static readonly SIDELOAD_PACK = new Uint8Array([0x50, 0x4b, 0x05, 0x06]);
     static readonly SCREENSHOT_COUNT = 5;
@@ -164,6 +168,22 @@ export default abstract class MarketplaceFixture {
         };
     }
 
+    static companionArt(): FixtureFiles {
+        const name = MarketplaceFixture.COMPANION_NAME;
+        const files: Record<string, Uint8Array | string> = {
+            [MarketplaceFixture.COMPANION_APPROVAL_SHEET]: ImageBytes.png({ width: 1632, height: 1772 }),
+            [MarketplaceFixture.marketingPath(name + "_SideLoad.mcpack")]: MarketplaceFixture.SIDELOAD_PACK,
+            [MarketplaceFixture.marketingPath(name + ArtLimits.BLOCKBENCH_PROJECT_SUFFIX + ".bbmodel")]: "{}",
+            [MarketplaceFixture.storePath(name + "_thumbnail_0.png")]: ImageBytes.png({ width: 256, height: 256, alpha: true }),
+        };
+
+        for (const animation of ArtLimits.COMPANION_PREVIEW_ANIMATIONS) {
+            files[MarketplaceFixture.marketingPath("animations/" + animation + ".gif")] = MarketplaceFixture.PREVIEW_GIF;
+        }
+
+        return files;
+    }
+
     static addonSubmission(): FixtureFiles {
         return { ...MarketplaceFixture.addonPacks(), ...MarketplaceFixture.marketingArt(), ...MarketplaceFixture.storeArt() };
     }
@@ -192,6 +212,17 @@ export default abstract class MarketplaceFixture {
         return {
             ...MarketplaceFixture.personaPack(MarketplaceFixture.EMOTE_ID, "persona_emote"),
             ...MarketplaceFixture.emoteArt(),
+        };
+    }
+
+    static companionSubmission(): FixtureFiles {
+        return {
+            [MarketplaceFixture.PERSONA_ROOT + "/manifest.json"]: ModelFixture.personaManifest(),
+            [MarketplaceFixture.PERSONA_ROOT + "/" + MarketplaceFixture.COMPANION_NAME + ".meta.json"]: {
+                piece_name: MarketplaceFixture.COMPANION_ID,
+                piece_type: "persona_coco",
+            },
+            ...MarketplaceFixture.companionArt(),
         };
     }
 

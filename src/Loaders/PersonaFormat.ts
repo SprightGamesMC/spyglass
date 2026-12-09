@@ -12,6 +12,15 @@ export default abstract class PersonaFormat {
     static readonly GEOMETRY_SOURCES_KEY = "geometry_sources";
     static readonly ANIMATION_SOURCES_KEY = "animation_sources";
     static readonly EMOTE_TYPE = "persona_emote";
+    static readonly COMPANION_TYPE = "persona_coco";
+    static readonly NAMESPACE_SEPARATOR = ":";
+    static readonly COMPANION_FOLDERS: readonly string[] = [
+        "atomic_client_entities",
+        "animation_controllers",
+        "render_controllers",
+        "sounds",
+        "particles",
+    ];
     static readonly BODY_SIZES: readonly string[] = ["tall", "medium", "small", "smaller"];
     static readonly ARM_SIZES: readonly string[] = ["wide", "slim"];
     static readonly SIDES: readonly string[] = ["right", "left"];

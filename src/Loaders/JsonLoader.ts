@@ -27,7 +27,7 @@ export default class JsonLoader {
                 return undefined;
             }
 
-            current = current[key];
+            current = Object.hasOwn(current, key) ? current[key] : undefined;
         }
 
         return current;

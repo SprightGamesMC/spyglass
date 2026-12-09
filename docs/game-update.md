@@ -110,7 +110,7 @@ Add one scenario input for any new feature that got a check in step 7.
 
 ### 10. Record and release
 
-- `CHANGELOG.md` under `Unreleased`: one `Changed` line naming the samples tag, plus one line per constant, schema, command, or module changed. When nothing but the data changed, still write `Reviewed against <tag>, no check changes`.
+- `CHANGELOG.md` under the next version heading, as described in `contributing.md`: one `Changed` line naming the samples tag, plus one line per constant, schema, command, or module changed. When nothing but the data changed, still write `Reviewed against <tag>, no check changes`.
 - Version increase follows the table in `contributing.md`. Data only is minor. A constant that makes previously passing content fail is major.
 - Merge, then release as described in `contributing.md`.
 

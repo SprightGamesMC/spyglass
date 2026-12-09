@@ -51,7 +51,7 @@ export default abstract class TextureLimits {
         "ui",
     ];
     static readonly ADDON_FOLDER_DEPTH = 2;
-    static readonly TEXTURE_SET_SUFFIX = ".texture_set.json";
+    static readonly TEXTURE_SET_SUFFIX = TextureFormat.TEXTURE_SET_SUFFIX;
     static readonly TEXTURE_SET_ROOT = TextureFormat.TEXTURE_SET_ROOT;
     static readonly DEPRECATED_BLOCK_TEXTURES: readonly string[] = [
         "smithing_table_top",

@@ -24,13 +24,15 @@ export default class PieceNameMismatch extends Check {
 
             const nameWithoutExtension = PersonaLoader.metaNameWithoutExtension(data.metaPath);
 
-            if (pieceName === nameWithoutExtension) {
+            const expected = data.isCompanion ? PersonaLoader.nameWithoutNamespace(pieceName) : pieceName;
+
+            if (expected === nameWithoutExtension) {
                 continue;
             }
 
             findings.push(
                 this.finding(
-                    "piece_name " + pieceName + " differs from the meta file name without the extension " + nameWithoutExtension,
+                    "piece_name " + expected + " differs from the meta file name without the extension " + nameWithoutExtension,
                     data.metaPath,
                     data.pack.root,
                     {

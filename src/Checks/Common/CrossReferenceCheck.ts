@@ -1,10 +1,12 @@
 import type { CheckContext, Finding } from "../../Types/CheckTypes.js";
-import type { LinkResolution } from "../../Types/CrossReferenceTypes.js";
+import type { LinkKind, LinkResolution } from "../../Types/CrossReferenceTypes.js";
 import CrossReferenceLoader from "../../Loaders/CrossReferenceLoader.js";
 import Check from "../Check.js";
 
 export default abstract class CrossReferenceCheck extends Check {
     protected abstract readonly resolution: LinkResolution;
+    protected readonly exemptKinds: readonly LinkKind[] = [];
+    protected readonly exemptIds: readonly string[] = [];
 
     async run(context: CheckContext): Promise<Finding[]> {
         const index = await CrossReferenceLoader.load(context);
@@ -14,7 +16,11 @@ export default abstract class CrossReferenceCheck extends Check {
         for (const reference of index.references) {
             const key = reference.kind + "|" + reference.id + "|" + reference.path;
 
-            if (reported.has(key) || CrossReferenceLoader.resolve(context, index, reference) !== this.resolution) {
+            if (reported.has(key) || this.exemptKinds.includes(reference.kind) || this.exemptIds.includes(reference.id)) {
+                continue;
+            }
+
+            if (CrossReferenceLoader.resolve(context, index, reference) !== this.resolution) {
                 continue;
             }
 

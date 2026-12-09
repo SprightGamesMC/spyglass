@@ -76,6 +76,7 @@ export type ItemKind =
     | "persona_meta"
     | "persona_geometry"
     | "persona_animation"
+    | "persona_companion_file"
     | "world_behavior_packs"
     | "world_resource_packs"
     | "level_dat"

@@ -10,7 +10,7 @@ Runs for: texture.
 |---|---|---|---|
 | TEXTUREPACK/101 | resource-pack-missing | error | No resource pack manifest |
 | TEXTUREPACK/301 | vanilla-texture-not-overridden | warning | A vanilla texture is not overridden |
-| TEXTUREPACK/401 | coverage-too-low | error | Under 95 percent of vanilla textures are overridden |
+| TEXTUREPACK/401 | coverage-too-low | error | Under 90 percent of vanilla textures are overridden |
 | TEXTUREPACK/601 | multiple-resource-packs | error | More than one resource pack manifest |
 | TEXTUREPACK/701 | behavior-pack-not-allowed | error | Behavior pack present |
 
@@ -28,9 +28,9 @@ Fix: add a texture at the same path as the reported vanilla texture.
 
 ## TEXTUREPACK/401 coverage-too-low
 
-The resource pack overrides under 95 percent of the vanilla textures that count toward coverage. See [Notes](#notes).
+The resource pack overrides under 90 percent of the vanilla textures that count toward coverage. See [Notes](#notes).
 
-Fix: add overrides until at least 95 percent are covered. The TEXTUREPACK/301 findings list each missing texture.
+Fix: add overrides until at least 90 percent are covered. The TEXTUREPACK/301 findings list each missing texture.
 
 ## TEXTUREPACK/601 multiple-resource-packs
 
@@ -46,4 +46,4 @@ Fix: remove the behavior pack. If it is needed, the project is not a texture pac
 
 ## Notes
 
-Vanilla texture coverage counts only vanilla textures under `textures/blocks`, `textures/entity`, and `textures/items`. Files whose name ends with `_mer`, `_mers`, `_normal`, `_heightmap`, or `_mipmap` followed by an optional number are excluded, as is an exemption list of about 130 paths such as `entity/npc`, `entity/villager`, `ui`, `gui`, `colormap`, `particle`, and `trims`. WORLD/702 uses the same rule.
+Vanilla texture coverage counts only vanilla textures under `textures/blocks`, `textures/entity`, and `textures/items`. Files whose name ends with `_mer`, `_mers`, `_normal`, or `_heightmap` are excluded, except a color texture with a vanilla texture set at its path, such as `textures/blocks/rail_normal`. Files whose name ends with `_mipmap` followed by an optional number are excluded. An exemption list of about 100 paths is also excluded, such as `entity/npc`, `entity/villager`, `entity/banner`, and `blocks/missing_tile`. WORLD/702 uses the same rule.

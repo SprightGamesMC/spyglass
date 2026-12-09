@@ -21,3 +21,9 @@ for (const fixture of ZipStorageReadsArchiveEntries.FIXTURES) {
 test("bytes that are not a zip archive throw on open", () => {
     assert.equal(ZipStorageReadsArchiveEntries.openInvalid(), undefined);
 });
+
+test("deflated entry that inflates past its declared uncompressed size fails to read", async () => {
+    const storage = ZipStorageReadsArchiveEntries.openWithUnderstatedSize();
+
+    await assert.rejects(storage.readBytes(ZipStorageReadsArchiveEntries.LARGE_ENTRY_PATH));
+});

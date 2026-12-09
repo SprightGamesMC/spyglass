@@ -22,6 +22,17 @@ export interface EmoteOptions {
     readonly extra?: FixtureFiles;
 }
 
+export interface CompanionOptions {
+    readonly metaName?: string;
+    readonly bones?: readonly object[];
+    readonly animations?: Record<string, unknown>;
+    readonly textureReference?: string;
+    readonly texture?: Uint8Array;
+    readonly metaOverrides?: Record<string, unknown>;
+    readonly lang?: string | null;
+    readonly extra?: FixtureFiles;
+}
+
 export interface EmoteAnimationOptions {
     readonly name?: string;
     readonly formatVersion?: string | number;

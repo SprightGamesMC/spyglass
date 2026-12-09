@@ -56,3 +56,9 @@ test("manifest without modules gets the behavior type from its entities folder",
 
     assert.deepEqual(ModelBuilderFindsPacksByManifest.packs(model), [{ root: "pack", type: "behavior" }]);
 });
+
+test("manifest with only the old javascript module type is still found as a behavior pack", async () => {
+    const model = await ModelBuilderFindsPacksByManifest.build(ModelBuilderFindsPacksByManifest.JAVASCRIPT_MODULE_FILES, "standard");
+
+    assert.deepEqual(ModelBuilderFindsPacksByManifest.packs(model), [{ root: "pack", type: "behavior" }]);
+});

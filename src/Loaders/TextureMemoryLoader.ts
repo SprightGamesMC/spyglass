@@ -54,11 +54,16 @@ export default abstract class TextureMemoryLoader {
     }
 
     static isMer(image: TextureImage, memory: PackTextureMemory): boolean {
-        return memory.merKeys.has(image.key) || TextureSuffixes.hasSuffix(image.key, TextureSuffixes.MER);
+        return (
+            memory.merKeys.has(image.key) || (!memory.colorKeys.has(image.key) && TextureSuffixes.hasSuffix(image.key, TextureSuffixes.MER))
+        );
     }
 
     static isCompanion(image: TextureImage, memory: PackTextureMemory): boolean {
-        return memory.companionKeys.has(image.key) || TextureSuffixes.hasSuffix(image.key, TextureSuffixes.COMPANION);
+        return (
+            memory.companionKeys.has(image.key) ||
+            (!memory.colorKeys.has(image.key) && TextureSuffixes.hasSuffix(image.key, TextureSuffixes.COMPANION))
+        );
     }
 
     static tiers(memory: PackTextureMemory): TierMemory[] {
@@ -172,10 +177,22 @@ export default abstract class TextureMemoryLoader {
             });
         }
 
-        const imageKeys = new Set(images.map((image) => image.key));
-        const { companionKeys, merKeys, layers } = await TextureMemoryLoader.readTextureSets(context, pack, imageKeys);
+        const imageKeys = new Set(
+            pack.items.filter((item) => TextureMemoryLoader.isImageItem(item)).map((item) => TextureMemoryLoader.contentKey(item.packPath))
+        );
+        const { companionKeys, merKeys, colorKeys, layers } = await TextureMemoryLoader.readTextureSets(context, pack, imageKeys);
 
-        return { pack, images, failures, subpacks, companionKeys, merKeys, layers, capabilities: ManifestLoader.capabilities(manifest) };
+        return {
+            pack,
+            images,
+            failures,
+            subpacks,
+            companionKeys,
+            merKeys,
+            colorKeys,
+            layers,
+            capabilities: ManifestLoader.capabilities(manifest),
+        };
     }
 
     private static recordFailure(item: ContentItem, status: ImageReadFailureStatus, failures: TextureImageFailure[]): void {
@@ -292,6 +309,7 @@ export default abstract class TextureMemoryLoader {
     private static async readTextureSets(context: CheckContext, pack: Pack, imageKeys: ReadonlySet<string>): Promise<TextureSetKeys> {
         const companionKeys = new Set<string>();
         const merKeys = new Set<string>();
+        const colorKeys = new Set([...imageKeys].filter((key) => context.loaders.vanilla.hasPath(key + TextureFormat.TEXTURE_SET_SUFFIX)));
         const layers: TextureSetLayerReference[] = [];
 
         for (const item of pack.items) {
@@ -316,6 +334,10 @@ export default abstract class TextureMemoryLoader {
 
                 layers.push({ path: item.path, layer, reference, resolved: key !== undefined && imageKeys.has(key) });
 
+                if (key !== undefined && layer === TextureFormat.COLOR_LAYER) {
+                    colorKeys.add(key);
+                }
+
                 if (key === undefined || !TextureFormat.COMPANION_LAYERS.includes(layer)) {
                     continue;
                 }
@@ -328,6 +350,6 @@ export default abstract class TextureMemoryLoader {
             }
         }
 
-        return { companionKeys, merKeys, layers };
+        return { companionKeys, merKeys, colorKeys, layers };
     }
 }

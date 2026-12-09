@@ -35,6 +35,13 @@ export default abstract class ModelBuilderFindsPacksByManifest {
         "pack/entities/a.json": {},
     };
 
+    static readonly JAVASCRIPT_MODULE_FILES: FixtureFiles = {
+        "pack/manifest.json": ModelFixture.behaviorManifest({
+            modules: [{ type: "javascript", uuid: "7a3b6d3f-2e3c-4d4b-8f9a-1b2c3d4e5f6a", version: [1, 0, 0] }],
+        }),
+        "pack/textures/a.png": "png",
+    };
+
     static async build(files: FixtureFiles, layout: Layout): Promise<ContentModel> {
         const storage = ModelFixture.storage(files);
 

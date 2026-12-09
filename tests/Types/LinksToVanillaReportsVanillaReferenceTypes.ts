@@ -3,5 +3,6 @@ export interface LinksToVanillaReportsVanillaReferenceCase {
     readonly geometry: string;
     readonly texture: string;
     readonly entity: string;
+    readonly recipeItem?: string;
     readonly expectedFields: readonly string[];
 }

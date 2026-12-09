@@ -11,6 +11,8 @@ export default abstract class PersonaLimits {
     static readonly REQUIRED_META_FIELDS: readonly string[] = ["piece_id", "piece_name", "piece_type"];
     static readonly IDENTIFIER_PATTERN = /^[A-Za-z0-9_.-]+$/;
     static readonly IDENTIFIER_FORBIDDEN_ENDING = ".";
+    static readonly COMPANION_IDENTIFIER_PATTERN = /^[a-z0-9_]+:[a-z0-9_]+$/;
+    static readonly COMPANION_TITLE_KEY = "persona.offer.title";
     static readonly HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
     static readonly TINT_FIELDS: readonly string[] = ["tint_base_color", "tint_color"];
     static readonly TINT_CHANNELS: readonly string[] = ["r_color", "g_color", "b_color", "a_color"];
@@ -49,6 +51,7 @@ export default abstract class PersonaLimits {
         "persona_facial_hair",
         "persona_capes",
         "persona_emote",
+        "persona_coco",
     ];
     static readonly NOT_SUBMITTABLE_PIECE_TYPES: readonly string[] = [
         "persona_skin",
@@ -58,8 +61,22 @@ export default abstract class PersonaLimits {
         "persona_facial_hair",
         "persona_capes",
     ];
+    static readonly NAME_SUFFIX_PIECE_TYPES: readonly string[] = [
+        "persona_top",
+        "persona_bottom",
+        "persona_back",
+        "persona_outerwear",
+        "persona_hand",
+        "persona_feet",
+        "persona_face_accessory",
+        "persona_head",
+        "persona_arms",
+        "persona_legs",
+    ];
+    static readonly NAME_SUFFIX_SEPARATOR = "_";
     static readonly ARM_REPLACEMENT_TYPE = "persona_arms";
     static readonly LEG_REPLACEMENT_TYPE = "persona_legs";
     static readonly HAND_TYPE = "persona_hand";
     static readonly EMOTE_TYPE = PersonaFormat.EMOTE_TYPE;
+    static readonly COMPANION_TYPE = PersonaFormat.COMPANION_TYPE;
 }

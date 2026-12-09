@@ -20,6 +20,12 @@ export default abstract class SchemaInvalidReportsUnknownTopLevelKey {
             expectedPaths: ["BP/manifest.json"],
         },
         {
+            name: "top level key constructor is not in the manifest schema",
+            files: { "BP/manifest.json": ModelFixture.behaviorManifest({ constructor: true }) },
+            expectedIds: ["MANIFEST/201"],
+            expectedPaths: ["BP/manifest.json"],
+        },
+        {
             name: "header string is not the object the schema expects",
             files: { "BP/manifest.json": ModelFixture.behaviorManifest({ header: "text" }) },
             expectedIds: ["MANIFEST/201"],

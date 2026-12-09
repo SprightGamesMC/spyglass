@@ -9,13 +9,38 @@ export default abstract class BetaModuleOutdatedReportsOlderBetaVersion {
     static readonly SERVER_MODULE = "@minecraft/server";
     static readonly PACK_ROOT = "BP";
     static readonly NESTED_PACK_ROOT = "World/behavior_packs/BP";
+    static readonly BETA_TAG = "2.1.0-beta.10.30.20-stable";
     static readonly CASES: readonly BetaModuleCase[] = [
         {
-            name: "@minecraft/server 2.1.0-beta starts with the current beta 2.1.0",
+            name: "@minecraft/server 2.1.0-beta has the version number of the current beta 2.1.0-beta.10.30.20-stable",
             packRoot: BetaModuleOutdatedReportsOlderBetaVersion.PACK_ROOT,
             moduleName: BetaModuleOutdatedReportsOlderBetaVersion.SERVER_MODULE,
             version: "2.1.0-beta",
-            betaModuleVersions: { "@minecraft/server": "2.1.0" },
+            betaModuleVersions: { "@minecraft/server": BetaModuleOutdatedReportsOlderBetaVersion.BETA_TAG },
+            expectFinding: false,
+        },
+        {
+            name: "@minecraft/server 2.1.0-beta.10.30.20-stable equals the current beta",
+            packRoot: BetaModuleOutdatedReportsOlderBetaVersion.PACK_ROOT,
+            moduleName: BetaModuleOutdatedReportsOlderBetaVersion.SERVER_MODULE,
+            version: BetaModuleOutdatedReportsOlderBetaVersion.BETA_TAG,
+            betaModuleVersions: { "@minecraft/server": BetaModuleOutdatedReportsOlderBetaVersion.BETA_TAG },
+            expectFinding: false,
+        },
+        {
+            name: "@minecraft/server 2.1.1-beta has a different version number than the current beta 2.1.10-beta.10.30.20-stable",
+            packRoot: BetaModuleOutdatedReportsOlderBetaVersion.PACK_ROOT,
+            moduleName: BetaModuleOutdatedReportsOlderBetaVersion.SERVER_MODULE,
+            version: "2.1.1-beta",
+            betaModuleVersions: { "@minecraft/server": "2.1.10-beta.10.30.20-stable" },
+            expectFinding: true,
+        },
+        {
+            name: "constructor 1.0.0-beta is a module name with no known current beta",
+            packRoot: BetaModuleOutdatedReportsOlderBetaVersion.PACK_ROOT,
+            moduleName: "constructor",
+            version: "1.0.0-beta",
+            betaModuleVersions: { "@minecraft/server": BetaModuleOutdatedReportsOlderBetaVersion.BETA_TAG },
             expectFinding: false,
         },
         {
@@ -23,7 +48,7 @@ export default abstract class BetaModuleOutdatedReportsOlderBetaVersion {
             packRoot: BetaModuleOutdatedReportsOlderBetaVersion.PACK_ROOT,
             moduleName: BetaModuleOutdatedReportsOlderBetaVersion.SERVER_MODULE,
             version: "1.8.0",
-            betaModuleVersions: { "@minecraft/server": "2.1.0" },
+            betaModuleVersions: { "@minecraft/server": BetaModuleOutdatedReportsOlderBetaVersion.BETA_TAG },
             expectFinding: false,
         },
         {
@@ -31,15 +56,15 @@ export default abstract class BetaModuleOutdatedReportsOlderBetaVersion {
             packRoot: BetaModuleOutdatedReportsOlderBetaVersion.PACK_ROOT,
             moduleName: "@minecraft/unknown",
             version: "1.0.0-beta",
-            betaModuleVersions: { "@minecraft/server": "2.1.0" },
+            betaModuleVersions: { "@minecraft/server": BetaModuleOutdatedReportsOlderBetaVersion.BETA_TAG },
             expectFinding: false,
         },
         {
-            name: "@minecraft/server 2.0.0-beta is older than the current beta 2.1.0",
+            name: "@minecraft/server 2.0.0-beta is older than the current beta 2.1.0-beta.10.30.20-stable",
             packRoot: BetaModuleOutdatedReportsOlderBetaVersion.PACK_ROOT,
             moduleName: BetaModuleOutdatedReportsOlderBetaVersion.SERVER_MODULE,
             version: "2.0.0-beta",
-            betaModuleVersions: { "@minecraft/server": "2.1.0" },
+            betaModuleVersions: { "@minecraft/server": BetaModuleOutdatedReportsOlderBetaVersion.BETA_TAG },
             expectFinding: true,
         },
         {
@@ -47,7 +72,7 @@ export default abstract class BetaModuleOutdatedReportsOlderBetaVersion {
             packRoot: BetaModuleOutdatedReportsOlderBetaVersion.NESTED_PACK_ROOT,
             moduleName: BetaModuleOutdatedReportsOlderBetaVersion.SERVER_MODULE,
             version: "2.0.0-beta",
-            betaModuleVersions: { "@minecraft/server": "2.1.0" },
+            betaModuleVersions: { "@minecraft/server": BetaModuleOutdatedReportsOlderBetaVersion.BETA_TAG },
             expectFinding: true,
         },
     ];

@@ -76,7 +76,7 @@ export default abstract class SchemaValidator {
             return;
         }
 
-        const rootKey = Object.keys(value).find((key) => definitionTypes[key] !== undefined);
+        const rootKey = Object.keys(value).find((key) => Object.hasOwn(definitionTypes, key));
 
         if (rootKey !== undefined) {
             SchemaValidator.visit(value, definitionTypes[rootKey], path, issues);
@@ -174,7 +174,7 @@ export default abstract class SchemaValidator {
         }
 
         for (const [key, entry] of Object.entries(value)) {
-            const property = schema.properties?.[key];
+            const property = schema.properties !== undefined && Object.hasOwn(schema.properties, key) ? schema.properties[key] : undefined;
 
             if (property !== undefined) {
                 SchemaValidator.visit(entry, property, SchemaValidator.child(path, key), issues);

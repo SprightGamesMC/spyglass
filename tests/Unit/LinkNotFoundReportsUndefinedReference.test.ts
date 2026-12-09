@@ -11,7 +11,7 @@ for (const entry of LinkNotFoundReportsUndefinedReference.CASES) {
         for (const finding of findings) {
             assert.equal(finding.id, LinkNotFoundReportsUndefinedReference.ID);
             assert.ok(LinkNotFoundReportsUndefinedReference.EXPECTED_PATHS.includes(finding.path ?? ""));
-            assert.equal(finding.pack, "RP");
+            assert.ok(LinkNotFoundReportsUndefinedReference.EXPECTED_PACKS.includes(finding.pack ?? ""));
         }
     });
 }

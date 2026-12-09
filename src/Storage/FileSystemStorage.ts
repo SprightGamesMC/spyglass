@@ -4,16 +4,10 @@ import path from "node:path";
 import PathUtilities from "./PathUtilities.js";
 
 export default class FileSystemStorage implements Storage {
-    private static readonly MAXIMUM_DEPTH = 15;
-
     private readonly root: string;
     private readonly entries: FileEntry[];
 
-    private static scan(absoluteFolder: string, relativeFolder: string, depth: number): FileEntry[] {
-        if (depth > FileSystemStorage.MAXIMUM_DEPTH) {
-            return [];
-        }
-
+    private static scan(absoluteFolder: string, relativeFolder: string): FileEntry[] {
         const entries: FileEntry[] = [];
         const children = fs.readdirSync(absoluteFolder, { withFileTypes: true });
 
@@ -22,7 +16,7 @@ export default class FileSystemStorage implements Storage {
             const relativeChild = PathUtilities.join(relativeFolder, child.name);
 
             if (child.isDirectory()) {
-                entries.push(...FileSystemStorage.scan(absoluteChild, relativeChild, depth + 1));
+                entries.push(...FileSystemStorage.scan(absoluteChild, relativeChild));
                 continue;
             }
 
@@ -38,7 +32,7 @@ export default class FileSystemStorage implements Storage {
 
     constructor(root: string) {
         this.root = path.resolve(root);
-        this.entries = FileSystemStorage.scan(this.root, "", 0);
+        this.entries = FileSystemStorage.scan(this.root, "");
     }
 
     listFiles(): readonly FileEntry[] {

@@ -8,7 +8,6 @@ for (const entry of VersionUtilitiesComparesWithSkippedMinors.CASES) {
 
         assert.equal(outcome.below, entry.below, "below");
         assert.equal(outcome.above, entry.above, "above");
-        assert.equal(outcome.majorMinorBelow, entry.majorMinorBelow, "major minor below");
         assert.equal(outcome.majorMinorAbove, entry.majorMinorAbove, "major minor above");
     });
 }

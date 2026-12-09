@@ -20,6 +20,7 @@ export default abstract class BlockCatalogLoader {
 
     private static async collect(context: CheckContext): Promise<BlockCatalogUsage> {
         const defined = await BlockIdentifierLoader.load(context);
+        const definedWithoutNamespace = new Set([...defined].map((identifier) => BlockIdentifierLoader.withoutNamespace(identifier)));
         const vanillaKeys = new Set(Object.keys(context.loaders.vanilla.propertyHashes(BlockCatalogLoader.CATALOG_PATH) ?? {}));
         const unused: BlockCatalogEntry[] = [];
         const vanillaOverrides: BlockCatalogEntry[] = [];
@@ -36,9 +37,15 @@ export default abstract class BlockCatalogLoader {
                     continue;
                 }
 
+                const vanilla = BlockCatalogLoader.isVanillaKey(key, vanillaKeys);
+
+                if (!vanilla && definedWithoutNamespace.has(key)) {
+                    continue;
+                }
+
                 const entry = { path: item.path, pack: pack.root, key };
 
-                if (BlockCatalogLoader.isVanillaKey(key, vanillaKeys)) {
+                if (vanilla) {
                     vanillaOverrides.push(entry);
                     continue;
                 }

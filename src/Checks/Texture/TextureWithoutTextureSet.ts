@@ -1,8 +1,8 @@
 import type { CheckContext, CheckDefinition, Finding } from "../../Types/CheckTypes.js";
 import type { TextureImage } from "../../Types/TextureTypes.js";
 import CrossReferenceLoader from "../../Loaders/CrossReferenceLoader.js";
+import SubpackFormat from "../../Loaders/SubpackFormat.js";
 import TextureMemoryLoader from "../../Loaders/TextureMemoryLoader.js";
-import PathUtilities from "../../Storage/PathUtilities.js";
 import Check from "../Check.js";
 import TextureChecks from "./TextureChecks.js";
 import TextureLimits from "./TextureLimits.js";
@@ -68,7 +68,9 @@ export default class TextureWithoutTextureSet extends Check {
 
         for (const memory of memories) {
             const textureSetPaths = new Set(
-                memory.pack.items.filter((item) => item.kind === "texture_set").map((item) => item.packPath.toLowerCase())
+                memory.pack.items
+                    .filter((item) => item.kind === "texture_set")
+                    .map((item) => SubpackFormat.pathWithoutSubpack(item.packPath).toLowerCase())
             );
 
             for (const image of memory.images) {
@@ -79,7 +81,7 @@ export default class TextureWithoutTextureSet extends Check {
                     continue;
                 }
 
-                const expected = PathUtilities.withoutExtension(image.item.packPath).toLowerCase() + TextureLimits.TEXTURE_SET_SUFFIX;
+                const expected = image.key + TextureLimits.TEXTURE_SET_SUFFIX;
 
                 if (textureSetPaths.has(expected)) {
                     continue;

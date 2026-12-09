@@ -6,6 +6,7 @@ import BlockSchema from "../../Data/Schemas/BlockSchema.js";
 import EntitySchema from "../../Data/Schemas/EntitySchema.js";
 import ItemSchema from "../../Data/Schemas/ItemSchema.js";
 import JsonLoader from "../../Loaders/JsonLoader.js";
+import LanguageCatalogReader from "../../Loaders/LanguageCatalogReader.js";
 import PathUtilities from "../../Storage/PathUtilities.js";
 import Check from "../Check.js";
 import LangChecks from "./LangChecks.js";
@@ -27,8 +28,8 @@ export default class DefinitionNameKeyMissing extends Check {
         let keys: Set<string> | undefined;
 
         for (const pack of context.model.packs) {
-            for (const item of pack.items) {
-                if (item.kind !== "lang" || PathUtilities.fileName(item.packPath) !== LangLimits.PRIMARY_LANG_FILE) {
+            for (const item of (await LanguageCatalogReader.read(context, pack)).langFiles) {
+                if (PathUtilities.fileName(item.packPath) !== LangLimits.PRIMARY_LANG_FILE) {
                     continue;
                 }
 

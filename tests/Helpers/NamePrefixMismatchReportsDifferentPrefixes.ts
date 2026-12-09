@@ -64,6 +64,24 @@ export default abstract class NamePrefixMismatchReportsDifferentPrefixes {
             expectedIds: ["ART/202"],
             expectedPaths: [NamePrefixMismatchReportsDifferentPrefixes.OTHER_PERSONA_THUMBNAIL],
         },
+        {
+            name: "companion art prefix ghost equals the piece identifier spright:ghost without the namespace",
+            files: MarketplaceFixture.companionSubmission(),
+            contentType: "persona",
+            expectedIds: [],
+            expectedPaths: [],
+        },
+        {
+            name: "companion approval sheet prefix other differs from the piece identifier without the namespace ghost",
+            files: MarketplaceFixture.rename(
+                MarketplaceFixture.companionSubmission(),
+                MarketplaceFixture.COMPANION_APPROVAL_SHEET,
+                MarketplaceFixture.marketingPath("other_ApprovalSheet.png")
+            ),
+            contentType: "persona",
+            expectedIds: ["ART/202"],
+            expectedPaths: [MarketplaceFixture.marketingPath("other_ApprovalSheet.png")],
+        },
     ];
 
     static async run(entry: NamePrefixMismatchReportsDifferentPrefixesCase): Promise<FindingSummary> {

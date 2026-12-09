@@ -1,5 +1,8 @@
 import type { Finding } from "../../src/Types/CheckTypes.js";
-import type { UnknownJsonReportsUnclassifiedJsonFileCase } from "../Types/UnknownJsonReportsUnclassifiedJsonFileTypes.js";
+import type {
+    UnknownJsonPackType,
+    UnknownJsonReportsUnclassifiedJsonFileCase,
+} from "../Types/UnknownJsonReportsUnclassifiedJsonFileTypes.js";
 import UnknownJson from "../../src/Checks/Pack/UnknownJson.js";
 import ModelFixture from "./Core/ModelFixture.js";
 
@@ -9,6 +12,11 @@ export default abstract class UnknownJsonReportsUnclassifiedJsonFile {
         { name: "entities/zombie.json classifies as an entity", packPath: "entities/zombie.json", expectFinding: false },
         { name: "entity/zombie.json is in a folder that maps to no file type", packPath: "entity/zombie.json", expectFinding: true },
         { name: "notes.json at the pack root maps to no file type", packPath: "notes.json", expectFinding: true },
+        {
+            name: "constructor/thing.json is in a folder that maps to no file type",
+            packPath: "constructor/thing.json",
+            expectFinding: true,
+        },
         { name: "mystery/thing.png is not a JSON file", packPath: "mystery/thing.png", expectFinding: false },
         {
             name: "atmospherics folder is a known resource pack type",
@@ -91,13 +99,50 @@ export default abstract class UnknownJsonReportsUnclassifiedJsonFile {
             expectFinding: false,
             packType: "resource",
         },
+        {
+            name: "atomic_client_entities folder in a persona pack is a companion file",
+            packPath: "atomic_client_entities/ghost.ace.json",
+            expectFinding: false,
+            packType: "persona",
+        },
+        {
+            name: "render_controllers folder in a persona pack is a companion file",
+            packPath: "render_controllers/ghost.render_controllers.json",
+            expectFinding: false,
+            packType: "persona",
+        },
+        {
+            name: "sounds/sound_definitions.json in a persona pack is a companion file",
+            packPath: "sounds/sound_definitions.json",
+            expectFinding: false,
+            packType: "persona",
+        },
+        {
+            name: "notes/thing.json in a persona pack maps to no file type",
+            packPath: "notes/thing.json",
+            expectFinding: true,
+            packType: "persona",
+        },
     ];
 
-    static run(packPath: string, packType: "behavior" | "resource" = "behavior"): Promise<Finding[]> {
-        const files =
-            packType === "resource"
-                ? { "RP/manifest.json": ModelFixture.resourceManifest(), ["RP/" + packPath]: "{}" }
-                : { "BP/manifest.json": ModelFixture.behaviorManifest(), ["BP/" + packPath]: "{}" };
-        return ModelFixture.findings(new UnknownJson(), files);
+    static readonly ROOTS: Readonly<Record<UnknownJsonPackType, string>> = { behavior: "BP", resource: "RP", persona: "PP" };
+    static readonly MANIFESTS: Readonly<Record<UnknownJsonPackType, object>> = {
+        behavior: ModelFixture.behaviorManifest(),
+        resource: ModelFixture.resourceManifest(),
+        persona: ModelFixture.personaManifest(),
+    };
+
+    static path(entry: UnknownJsonReportsUnclassifiedJsonFileCase): string {
+        return UnknownJsonReportsUnclassifiedJsonFile.ROOTS[entry.packType ?? "behavior"] + "/" + entry.packPath;
+    }
+
+    static run(entry: UnknownJsonReportsUnclassifiedJsonFileCase): Promise<Finding[]> {
+        const packType = entry.packType ?? "behavior";
+        const root = UnknownJsonReportsUnclassifiedJsonFile.ROOTS[packType];
+
+        return ModelFixture.findings(new UnknownJson(), {
+            [root + "/manifest.json"]: UnknownJsonReportsUnclassifiedJsonFile.MANIFESTS[packType],
+            [UnknownJsonReportsUnclassifiedJsonFile.path(entry)]: "{}",
+        });
     }
 }

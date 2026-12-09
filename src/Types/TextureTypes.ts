@@ -29,6 +29,7 @@ export interface TextureSetLayerReference {
 export interface TextureSetKeys {
     readonly companionKeys: Set<string>;
     readonly merKeys: Set<string>;
+    readonly colorKeys: Set<string>;
     readonly layers: TextureSetLayerReference[];
 }
 
@@ -50,6 +51,7 @@ export interface PackTextureMemory {
     readonly subpacks: readonly TextureSubpack[];
     readonly companionKeys: ReadonlySet<string>;
     readonly merKeys: ReadonlySet<string>;
+    readonly colorKeys: ReadonlySet<string>;
     readonly layers: readonly TextureSetLayerReference[];
     readonly capabilities: readonly string[];
 }

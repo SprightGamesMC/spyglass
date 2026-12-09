@@ -33,15 +33,12 @@ export default abstract class NbtReader {
         return NbtReader.readRoot(state);
     }
 
-    static readRoots(bytes: Uint8Array): NbtCompound[] {
+    static *readRoots(bytes: Uint8Array): Generator<NbtCompound> {
         const state = NbtReader.createState(bytes, NbtReader.FILE_START_OFFSET);
-        const roots: NbtCompound[] = [];
 
         while (state.offset < bytes.length) {
-            roots.push(NbtReader.readRoot(state));
+            yield NbtReader.readRoot(state);
         }
-
-        return roots;
     }
 
     static readFirstRoot(bytes: Uint8Array): NbtCompound {
@@ -96,7 +93,12 @@ export default abstract class NbtReader {
 
             const name = NbtReader.readString(state);
 
-            compound[name] = NbtReader.readPayload(state, type);
+            Object.defineProperty(compound, name, {
+                value: NbtReader.readPayload(state, type),
+                enumerable: true,
+                writable: true,
+                configurable: true,
+            });
         }
     }
 
@@ -148,9 +150,7 @@ export default abstract class NbtReader {
     }
 
     private static readByteArray(state: NbtReadState): Uint8Array {
-        const length = NbtReader.readInt32(state);
-
-        NbtReader.ensureAvailable(state, length);
+        const length = NbtReader.readArrayLength(state, NbtReader.BYTE_LENGTH);
 
         const bytes = state.bytes.slice(state.offset, state.offset + length);
 
@@ -160,7 +160,7 @@ export default abstract class NbtReader {
     }
 
     private static readIntArray(state: NbtReadState): Int32Array {
-        const length = NbtReader.readInt32(state);
+        const length = NbtReader.readArrayLength(state, NbtReader.INT_LENGTH);
         const values = new Int32Array(length);
 
         for (let index = 0; index < length; index += 1) {
@@ -171,7 +171,7 @@ export default abstract class NbtReader {
     }
 
     private static readLongArray(state: NbtReadState): BigInt64Array {
-        const length = NbtReader.readInt32(state);
+        const length = NbtReader.readArrayLength(state, NbtReader.LONG_LENGTH);
         const values = new BigInt64Array(length);
 
         for (let index = 0; index < length; index += 1) {
@@ -179,6 +179,18 @@ export default abstract class NbtReader {
         }
 
         return values;
+    }
+
+    private static readArrayLength(state: NbtReadState, elementLength: number): number {
+        const length = NbtReader.readInt32(state);
+
+        if (length < 0) {
+            throw new Error("Negative NBT array length at offset " + state.offset);
+        }
+
+        NbtReader.ensureAvailable(state, length * elementLength);
+
+        return length;
     }
 
     private static readString(state: NbtReadState): string {

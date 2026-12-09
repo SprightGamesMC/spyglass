@@ -1,7 +1,7 @@
 import type Check from "../../../src/Checks/Check.js";
 import type { ContentType, Finding } from "../../../src/Types/CheckTypes.js";
 import type { FindingSummary, FixtureFiles } from "../../Types/Core/FixtureTypes.js";
-import type { EmoteAnimationOptions, EmoteOptions, PersonaPieceOptions } from "../../Types/Core/PersonaFixtureTypes.js";
+import type { CompanionOptions, EmoteAnimationOptions, EmoteOptions, PersonaPieceOptions } from "../../Types/Core/PersonaFixtureTypes.js";
 import LangLimits from "../../../src/Checks/Lang/LangLimits.js";
 import PersonaFormat from "../../../src/Loaders/PersonaFormat.js";
 import ImageBytes from "./ImageBytes.js";
@@ -16,6 +16,8 @@ export default abstract class PersonaFixture {
     static readonly GEOMETRY_TEXTURE = "spright_hat_geo.png";
     static readonly EMOTE_ID = "em_spright_wave";
     static readonly EMOTE_ANIMATION = "animation.em_spright_wave";
+    static readonly COMPANION_NAME = "ghost";
+    static readonly COMPANION_ID = "spright:ghost";
     static readonly BODY_SIZES: readonly string[] = PersonaFormat.BODY_SIZES;
     private static readonly LANGUAGES_PATH = PersonaFixture.ROOT + "/" + LangLimits.CATALOG_PATH;
     private static readonly PIECE_ID = "spright_hat";
@@ -23,6 +25,7 @@ export default abstract class PersonaFixture {
     private static readonly PIECE_LANG = "persona.spright_hat.title=Spright Hat\n";
     private static readonly EMOTE_LANG =
         "persona.offer.title=Wave\n" + "persona.emote.chat_message=@ waves at everyone\n" + "persona.emote.easter_egg=@ waves twice\n";
+    private static readonly COMPANION_LANG = "persona.offer.title=Ghost\n";
 
     static path(name: string): string {
         return PersonaFixture.ROOT + "/" + name;
@@ -141,6 +144,89 @@ export default abstract class PersonaFixture {
         PersonaFixture.addTexts(files, options.lang, PersonaFixture.EMOTE_LANG);
 
         return { ...files, ...options.extra };
+    }
+
+    static companionFiles(options: CompanionOptions = {}): FixtureFiles {
+        const name = PersonaFixture.COMPANION_NAME;
+        const files: Record<string, Uint8Array | string | object> = {
+            [PersonaFixture.MANIFEST_PATH]: ModelFixture.personaManifest(),
+            [PersonaFixture.metaPath(options.metaName ?? name)]: {
+                piece_id: PersonaFixture.PIECE_GUID,
+                piece_name: PersonaFixture.COMPANION_ID,
+                piece_type: PersonaFormat.COMPANION_TYPE,
+                ...options.metaOverrides,
+            },
+            [PersonaFixture.companionGeometryPath()]: {
+                format_version: "1.12.0",
+                "minecraft:geometry": [
+                    {
+                        description: { identifier: "geometry.spright_ghost", texture_width: 32, texture_height: 32 },
+                        bones: options.bones ?? [PersonaFixture.companionBone()],
+                    },
+                ],
+            },
+            [PersonaFixture.companionAnimationPath()]: {
+                format_version: "1.8.0",
+                animations: options.animations ?? PersonaFixture.companionAnimations(),
+            },
+            [PersonaFixture.path("animation_controllers/" + name + ".animation_controllers.json")]: { animation_controllers: {} },
+            [PersonaFixture.companionClientEntityPath()]: {
+                format_version: "beta",
+                "minecraft:atomic_client_entity": {
+                    description: {
+                        identifier: PersonaFixture.COMPANION_ID,
+                        textures: { default: options.textureReference ?? "textures/ace/" + name },
+                    },
+                },
+            },
+            [PersonaFixture.path("render_controllers/" + name + ".render_controllers.json")]: { render_controllers: {} },
+            [PersonaFixture.path("sounds/sound_definitions.json")]: { sound_definitions: {} },
+            [PersonaFixture.companionTexturePath()]: options.texture ?? ImageBytes.png({ width: 64, height: 64 }),
+        };
+
+        PersonaFixture.addTexts(files, options.lang, PersonaFixture.COMPANION_LANG);
+
+        return { ...files, ...options.extra };
+    }
+
+    static companionGeometryPath(): string {
+        return PersonaFixture.path("models/entity/" + PersonaFixture.COMPANION_NAME + PersonaFormat.SHORT_GEOMETRY_SUFFIX);
+    }
+
+    static companionAnimationPath(): string {
+        return PersonaFixture.path("animations/" + PersonaFixture.COMPANION_NAME + PersonaFormat.ANIMATION_SUFFIX);
+    }
+
+    static companionClientEntityPath(): string {
+        return PersonaFixture.path("atomic_client_entities/" + PersonaFixture.COMPANION_NAME + ".ace.json");
+    }
+
+    static companionTexturePath(): string {
+        return PersonaFixture.path("textures/ace/" + PersonaFixture.COMPANION_NAME + ".png");
+    }
+
+    static companionBone(cubes: readonly object[] = [PersonaFixture.companionCube()]): Record<string, unknown> {
+        return { name: "body", pivot: [0, 0, 0], cubes };
+    }
+
+    static companionCube(northUvSize: readonly number[] = [6, 6]): Record<string, unknown> {
+        return { origin: [-3, 0, -3], size: [6, 6, 6], uv: { north: { uv: [0, 0], uv_size: northUvSize } } };
+    }
+
+    static companionAnimation(length: number = 2): Record<string, unknown> {
+        return { animation_length: length, bones: { body: { position: { "0.0": [0, 0, 0], [String(length)]: [0, 1, 0] } } } };
+    }
+
+    static companionAnimations(names: readonly string[] = ["default", "idle", "hide", "show"]): Record<string, unknown> {
+        const animations: Record<string, unknown> = {};
+
+        for (const name of names) {
+            animations["animation.spright_ghost." + name] = PersonaFixture.companionAnimation(
+                name === "hide" || name === "show" ? 0.25 : 2
+            );
+        }
+
+        return animations;
     }
 
     static run(check: Check, files: FixtureFiles, contentType: ContentType): Promise<Finding[]> {

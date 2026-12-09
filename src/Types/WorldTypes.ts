@@ -17,6 +17,24 @@ export interface TableBlockHandle {
 
 export type LevelDbRecords = Map<string, Uint8Array>;
 
+export interface LevelDbState {
+    readonly records: LevelDbRecords;
+    readonly sequences: Map<string, bigint>;
+    readonly recordPaths: Map<string, string>;
+    currentPath: string;
+}
+
+export interface DatabaseFileFailure {
+    readonly path: string;
+    readonly message: string;
+}
+
+export interface ChunkRecordFailure {
+    readonly path: string;
+    readonly record: string;
+    readonly message: string;
+}
+
 export interface CommandBlockRecord {
     readonly command: string;
     readonly version?: number;
@@ -36,6 +54,8 @@ export interface WorldData {
     readonly dimensionTable: ReadonlyMap<string, number>;
     readonly chunkDimensionIds: ReadonlySet<number>;
     readonly commandBlocks: readonly CommandBlockRecord[];
+    readonly unreadableDatabaseFiles: readonly DatabaseFileFailure[];
+    readonly unreadableChunkRecords: readonly ChunkRecordFailure[];
 }
 
 export interface PackReferenceEntry {

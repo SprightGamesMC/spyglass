@@ -105,7 +105,7 @@ export default class VanillaCopy extends Check {
                 continue;
             }
 
-            if (vanillaProperties[key] === undefined || VanillaCopy.hash(JSON.stringify(entry)) !== vanillaProperties[key]) {
+            if (!Object.hasOwn(vanillaProperties, key) || VanillaCopy.hash(JSON.stringify(entry)) !== vanillaProperties[key]) {
                 continue;
             }
 

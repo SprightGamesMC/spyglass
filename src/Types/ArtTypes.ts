@@ -11,6 +11,7 @@ export type ArtRole =
     | "approval_sheet"
     | "walk_cycle_gif"
     | "preview_gif"
+    | "animation_gif"
     | "sideload_pack"
     | "blockbench_project"
     | "unknown";
@@ -27,4 +28,4 @@ export interface ArtNamePatterns {
     readonly store: readonly RegExp[];
 }
 
-export type ArtNameKind = "standard" | "persona" | "emote";
+export type ArtNameKind = "standard" | "persona" | "emote" | "companion";

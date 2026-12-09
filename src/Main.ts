@@ -28,7 +28,7 @@ import PathUtilities from "./Storage/PathUtilities.js";
 import StorageFactory from "./Storage/StorageFactory.js";
 
 export default abstract class Main {
-    static readonly TOOL_VERSION = "0.5.0";
+    static readonly TOOL_VERSION = "0.6.0";
     private static readonly DEFAULT_VERBOSITY: Verbosity = "normal";
     private static readonly FINDINGS_HIDDEN_VERBOSITIES: readonly Verbosity[] = ["silent", "summary"];
     private static readonly MILLISECONDS_SUFFIX = /\.\d{3}Z$/;

@@ -116,7 +116,11 @@ export default abstract class EmoteSampler {
         const samples: EmoteSample[] = [];
         const lastTime = Math.min(end.time, EmoteLimits.MAX_SAMPLED_SECONDS);
 
-        for (let frame = Math.ceil(start.time * EmoteLimits.FRAMES_PER_SECOND); frame / EmoteLimits.FRAMES_PER_SECOND < lastTime; frame++) {
+        for (
+            let frame = Math.max(Math.ceil(start.time * EmoteLimits.FRAMES_PER_SECOND), 0);
+            frame / EmoteLimits.FRAMES_PER_SECOND < lastTime;
+            frame++
+        ) {
             const time = frame / EmoteLimits.FRAMES_PER_SECOND;
 
             if (time > start.time) {

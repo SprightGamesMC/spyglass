@@ -21,6 +21,11 @@ export default abstract class SourcesMissingReportsMetaWithoutSources {
             files: PersonaFixture.pieceFiles({ metaOverrides: { texture_sources: undefined, geometry_sources: [] } }),
             expectedIds: ["PERSONA/104"],
         },
+        {
+            name: "companion meta without texture_sources or geometry_sources is not a clothing piece so it is not checked",
+            files: PersonaFixture.companionFiles(),
+            expectedIds: [],
+        },
     ];
 
     static run(entry: SourcesMissingReportsMetaWithoutSourcesCase): Promise<Finding[]> {

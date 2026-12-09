@@ -1,55 +1,80 @@
 # Spyglass
 
-Validation CLI for Minecraft Bedrock content. Checks add-ons, world templates, skin packs, texture packs, persona pieces, and emotes, and reports every problem with a stable ID such as `MANIFEST/601`.
+[![npm](https://img.shields.io/npm/v/@sprightgames/spyglass)](https://www.npmjs.com/package/@sprightgames/spyglass)
+[![Node](https://img.shields.io/node/v/@sprightgames/spyglass)](https://nodejs.org)
+[![License](https://img.shields.io/npm/l/@sprightgames/spyglass)](https://github.com/SprightGamesMC/spyglass/blob/main/LICENSE)
 
-## Install
+A command line validator for Minecraft Bedrock content. Spyglass reads add-ons, world templates, skin packs, texture packs, persona pieces, and emotes, and reports each problem with a stable check ID.
 
-Node 22 or later.
+```
+$ spyglass check addon --input ./MyAddon
+error MANIFEST/601 uuid-duplicate [RP_MyPack/manifest.json header.uuid]: uuid 1234... is used more than once in header, modules, or dependencies
+```
+
+## Installation
+
+Requires Node 22 or later.
 
 ```
 npm install --global @sprightgames/spyglass
 ```
 
-Or run without installing:
+## Usage
 
 ```
-npx @sprightgames/spyglass check addon --input ./MyAddon
+spyglass check <content type> --input <path> [options]
 ```
 
-## Use
+| Content type | Validates |
+|---|---|
+| `addon` | Behavior packs and resource packs |
+| `world` | World templates and worlds |
+| `skin` | Skin packs |
+| `texture` | Texture packs |
+| `persona` | Persona pieces and emotes |
+
+`--input` accepts a folder or a `.mcaddon`, `.mctemplate`, `.mcworld`, `.mcpack`, `.mcpersona`, or `.zip` file.
 
 ```
-spyglass check addon --input ./MyAddon
 spyglass check world --input ./MyWorld.mctemplate
-spyglass check skin --input ./MySkins --layout marketplace --fail-on warning
+spyglass check skin --input ./MySkins.zip --layout marketplace --fail-on warning
 spyglass --list-rules
 ```
 
-The content type follows `check`: `addon`, `world`, `skin`, `texture`, or `persona`. `--input` takes a folder, a `.mcaddon`, `.mctemplate`, `.mcworld`, `.mcpack`, `.mcpersona`, or a `.zip`. `spyglass` with no command prints the help.
+## Configuration
 
-Every setting can also go in `spyglass.config.json` in the current folder. Command line options override it.
+Settings can be stored in `spyglass.config.json` in the current folder. Command line options take priority.
 
 ```json
 {
-    "$schema": "https://unpkg.com/@sprightgames/spyglass@0.5.0/schema/spyglass.config.schema.json",
+    "$schema": "https://unpkg.com/@sprightgames/spyglass@0.6.0/schema/spyglass.config.schema.json",
     "contentType": "addon",
     "input": "build/validate",
     "failOn": "warning"
 }
 ```
 
-With this file, `spyglass check` validates `build/validate` as an add-on. The `$schema` line is optional. It lets an editor complete keys and show allowed values.
+With this file, `spyglass check` runs with no arguments.
 
-The exit code is `0` when nothing at or above `--fail-on` was found and `1` otherwise, so the command can be used directly in CI to block a build.
+## Exit codes
 
-## Docs
+| Code | Meaning |
+|---|---|
+| `0` | No finding at or above `--fail-on` |
+| `1` | At least one finding at or above `--fail-on` |
+| `2` | Usage error |
+| `3` | Tool error |
 
-- [Getting started](https://github.com/SprightGamesMC/spyglass/blob/main/docs/getting-started.md)
-- [Command line](https://github.com/SprightGamesMC/spyglass/blob/main/docs/cli.md) options, config file, output formats, exit codes
-- [Checks](https://github.com/SprightGamesMC/spyglass/blob/main/docs/checks/README.md) every check by group, with what it checks and how to fix it
-- [Layouts](https://github.com/SprightGamesMC/spyglass/blob/main/docs/layouts.md) the folder structure of each content type
-- [Contributing](https://github.com/SprightGamesMC/spyglass/blob/main/docs/contributing.md) architecture and how to add a check
+## Documentation
+
+| Page | Contents |
+|---|---|
+| [Getting started](https://github.com/SprightGamesMC/spyglass/blob/main/docs/getting-started.md) | First run, reading the report, CI setup |
+| [Command line](https://github.com/SprightGamesMC/spyglass/blob/main/docs/cli.md) | Options, config file, output formats |
+| [Checks](https://github.com/SprightGamesMC/spyglass/blob/main/docs/checks/README.md) | Every check, with the cause and the fix |
+| [Layouts](https://github.com/SprightGamesMC/spyglass/blob/main/docs/layouts.md) | Folder structure for each content type |
+| [Contributing](https://github.com/SprightGamesMC/spyglass/blob/main/docs/contributing.md) | Architecture and adding a check |
 
 ## License
 
-MIT
+[MIT](https://github.com/SprightGamesMC/spyglass/blob/main/LICENSE)

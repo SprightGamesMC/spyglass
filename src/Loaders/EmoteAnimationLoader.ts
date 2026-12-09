@@ -68,7 +68,7 @@ export default abstract class EmoteAnimationLoader {
         for (const [key, entry] of Object.entries(value)) {
             const time = Number(key);
 
-            if (Number.isNaN(time)) {
+            if (!Number.isFinite(time)) {
                 continue;
             }
 

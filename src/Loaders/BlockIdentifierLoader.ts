@@ -13,6 +13,12 @@ export default abstract class BlockIdentifierLoader {
         return context.loaders.cached(BlockIdentifierLoader.CACHE_KEY, () => BlockIdentifierLoader.collect(context));
     }
 
+    static withoutNamespace(identifier: string): string {
+        const colon = identifier.indexOf(":");
+
+        return colon < 0 ? identifier : identifier.slice(colon + 1);
+    }
+
     private static async collect(context: CheckContext): Promise<ReadonlySet<string>> {
         const identifiers = new Set<string>();
 
@@ -25,15 +31,8 @@ export default abstract class BlockIdentifierLoader {
             }
 
             identifiers.add(identifier);
-            identifiers.add(BlockIdentifierLoader.withoutNamespace(identifier));
         }
 
         return identifiers;
-    }
-
-    private static withoutNamespace(identifier: string): string {
-        const colon = identifier.indexOf(":");
-
-        return colon < 0 ? identifier : identifier.slice(colon + 1);
     }
 }

@@ -33,6 +33,14 @@ export default abstract class TextureSetLayerNotFoundReportsMissingLayerFile {
             expectedIds: [],
         },
         {
+            name: "stone.png exists as the color layer file although its image data cannot be read",
+            files: TextureFixture.resourcePack({
+                "textures/blocks/stone.png": "this file is not an image",
+                "textures/blocks/stone.texture_set.json": { "minecraft:texture_set": { color: "stone" } },
+            }),
+            expectedIds: [],
+        },
+        {
             name: "stone_mer metalness_emissive_roughness layer file is not in the pack",
             files: TextureFixture.resourcePack({
                 "textures/blocks/stone.png": TextureFixture.png(16, 16),

@@ -26,7 +26,7 @@ Runs for: world.
 | WORLD/502 | base-game-version-above-current | error | base_game_version newer than current release |
 | WORLD/601 | multiple-icons | error | More than one world_icon.jpeg |
 | WORLD/701 | experiment-enabled | warning | An experiment is or was enabled |
-| WORLD/702 | mashup-coverage-low | error | Global resource pack overrides under 60 percent of vanilla textures |
+| WORLD/702 | mashup-coverage-low | error | Global resource pack overrides under 90 percent of vanilla textures |
 
 WORLD/103, WORLD/104, WORLD/206, WORLD/501, and WORLD/502 apply only to world templates.
 
@@ -116,7 +116,7 @@ Fix: combine or remove textures until 3000 or fewer remain.
 
 ## WORLD/501 base-game-version-below-current
 
-`base_game_version` is older than the current game release. Reported when the major number is lower, when the minor number is too old under the same skipped range rule as MANIFEST/502, or when the patch number is lower.
+`base_game_version` is older than the current game release. Reported when the version is lower than the previous release with patch 0, found by the same rule as MANIFEST/502. The current release and the previous release are not reported with any patch number.
 
 Fix: update `base_game_version` to the current release and test the world on it.
 
@@ -140,6 +140,6 @@ Fix: create a new world with no experiments turned on and move the content into 
 
 ## WORLD/702 mashup-coverage-low
 
-A mashup is a world published with a resource pack outside the world template folder. That global resource pack overrides under 60 percent of vanilla textures. Coverage counts only vanilla textures under `textures/blocks`, `textures/entity`, and `textures/items`. Names ending with `_mer`, `_mers`, `_normal`, `_heightmap`, or `_mipmap` followed by an optional number are excluded, as are the folders and files in the vanilla texture exemption list. See [TEXTUREPACK](texturepack.md#notes).
+A mashup is a world published with a resource pack outside the world template folder. That global resource pack overrides under 90 percent of vanilla textures. Coverage counts only vanilla textures under `textures/blocks`, `textures/entity`, and `textures/items`. Names ending with `_mer`, `_mers`, `_normal`, `_heightmap`, or `_mipmap` followed by an optional number are excluded, as are the folders and files in the vanilla texture exemption list. See [TEXTUREPACK](texturepack.md#notes).
 
-Fix: add overrides for more vanilla block, entity, and item textures until at least 60 percent are covered.
+Fix: add overrides for more vanilla block, entity, and item textures until at least 90 percent are covered.

@@ -1,7 +1,6 @@
 export interface VersionOutcome {
     readonly below: boolean;
     readonly above: boolean;
-    readonly majorMinorBelow: boolean;
     readonly majorMinorAbove: boolean;
 }
 

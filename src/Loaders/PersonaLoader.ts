@@ -29,11 +29,15 @@ export default abstract class PersonaLoader {
     }
 
     static async pieces(context: CheckContext): Promise<PersonaPackData[]> {
-        return (await PersonaLoader.packs(context)).filter((data) => !data.isEmote);
+        return (await PersonaLoader.packs(context)).filter((data) => !data.isEmote && !data.isCompanion);
     }
 
     static async emotes(context: CheckContext): Promise<PersonaPackData[]> {
         return (await PersonaLoader.packs(context)).filter((data) => data.isEmote);
+    }
+
+    static async companions(context: CheckContext): Promise<PersonaPackData[]> {
+        return (await PersonaLoader.packs(context)).filter((data) => data.isCompanion);
     }
 
     static lang(context: CheckContext, pack: Pack): Promise<PersonaLangFile | undefined> {
@@ -44,6 +48,10 @@ export default abstract class PersonaLoader {
         const name = PathUtilities.fileName(metaPath);
 
         return name.slice(0, name.length - PersonaFormat.META_SUFFIX.length);
+    }
+
+    static nameWithoutNamespace(pieceName: string): string {
+        return pieceName.slice(pieceName.indexOf(PersonaFormat.NAMESPACE_SEPARATOR) + 1);
     }
 
     static string(object: JsonObject | undefined, key: string): string | undefined {
@@ -238,9 +246,11 @@ export default abstract class PersonaLoader {
             geometry.push(...(await PersonaLoader.loadGeometry(loaders, path)));
         }
 
-        const isEmote = PersonaLoader.string(meta, "piece_type") === PersonaFormat.EMOTE_TYPE;
+        const pieceType = PersonaLoader.string(meta, "piece_type");
+        const isEmote = pieceType === PersonaFormat.EMOTE_TYPE;
+        const isCompanion = pieceType === PersonaFormat.COMPANION_TYPE;
 
-        return { pack, metaPaths, metaPath, meta, geometryPaths, geometry, isEmote };
+        return { pack, metaPaths, metaPath, meta, geometryPaths, geometry, isEmote, isCompanion };
     }
 
     private static async loadGeometry(loaders: Loaders, path: string): Promise<PersonaGeometryDefinition[]> {

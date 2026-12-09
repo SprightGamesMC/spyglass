@@ -226,7 +226,7 @@ A full example:
 | `SPYGLASS_GAME_VERSION` | Current game version, for example `1.21.0`. Skips the online lookup. |
 | `SPYGLASS_SKIP_NPM` | Any value. Skips the npm registry lookup used by `SCRIPT/501`. |
 
-Both lookups have a ten second timeout and neither one stops the run. When the game version lookup fails, Spyglass prints a notice and uses the version of the vanilla samples tag it was built with, so `5xx` checks still run against slightly older data. When the npm lookup fails, Spyglass prints a notice and `SCRIPT/501` reports nothing. Set both variables to make a run fully offline.
+Both lookups have a ten second timeout and neither one stops the run. When the game version lookup fails, Spyglass prints a notice and uses the version of the vanilla samples tag it was built with, so `5xx` checks still run against slightly older data. The npm lookup is one request per module. When one fails, Spyglass prints a notice and `SCRIPT/501` reports nothing for that module. The other modules are still checked. Set both variables to make a run fully offline.
 
 ## Exit codes
 

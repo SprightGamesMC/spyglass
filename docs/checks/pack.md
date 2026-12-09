@@ -42,7 +42,7 @@ Fix: remove the file from the pack or convert it to an allowed format. Working f
 
 ## PACK/202 unknown-json
 
-A `.json` file is in a location that maps to no known Bedrock file type. A file under `subpacks/<folder>/` is classified by its path inside the subpack, because a subpack has the same structure as the pack it is part of. Classification is by folder and file name, so a definition in a misspelled folder or under an unexpected file name is reported. The Vibrant Visuals folders `atmospherics`, `color_grading`, `lighting`, `local_lighting`, `pbr`, `point_lights`, `shadows`, and `water` are known resource pack types. Both `texture_list.json` and `textures_list.json` are accepted. Every `.json` file under `textures/ui/` is a UI file. The resource pack root files `splashes.json` and `loading_messages.json` are the title screen text lists and are known file types.
+A `.json` file is in a location that maps to no known Bedrock file type. A file under `subpacks/<folder>/` is classified by its path inside the subpack, because a subpack has the same structure as the pack it is part of. Classification is by folder and file name, so a definition in a misspelled folder or under an unexpected file name is reported. The Vibrant Visuals folders `atmospherics`, `color_grading`, `lighting`, `local_lighting`, `pbr`, `point_lights`, `shadows`, and `water` are known resource pack types. Both `texture_list.json` and `textures_list.json` are accepted. Every `.json` file under `textures/ui/` is a UI file. The resource pack root files `splashes.json` and `loading_messages.json` are the title screen text lists and are known file types. In a persona pack, `.json` files under `atomic_client_entities`, `animation_controllers`, `render_controllers`, `sounds`, and `particles` are companion files.
 
 Fix: move or rename the file to what the game expects for that file type, or remove it from the pack.
 
@@ -82,7 +82,7 @@ Fix: reference the file from a definition such as a texture map, sound definitio
 
 ## PACK/302 link-not-found
 
-A definition references an id that does not exist in the content or in vanilla. One finding per missing reference. A texture or sound inside `subpacks/<folder>/` is registered under its path inside the subpack, because a subpack provides that path to the pack it is part of. Link kinds are geometry, texture, animation, animation alias, sound, and entity references.
+A definition references an id that does not exist in the content or in vanilla. One finding per missing reference. A texture or sound inside `subpacks/<folder>/` is registered under its path inside the subpack, because a subpack provides that path to the pack it is part of. Link kinds are geometry, texture, animation, animation alias, render controller, sound, sound event, entity, item, and particle references. Item references come from recipe items and ingredients. An item id without a namespace, such as `stick`, is read as `minecraft:stick`, as the game reads it.
 
 Animation controller states reference aliases, which are the keys of the `animations` map in an entity, client entity, or attachable, not global animation ids. Sound event names resolve against the vanilla `sound_definitions.json` list. A sound file reference resolves against vanilla when a vanilla sound file has that path, or when the vanilla `sound_definitions.json` lists that path. Texture and sound references are compared in lower case, with forward slashes, and without the file extension. Only a known image or sound extension is removed, so a name that contains a dot keeps it. Two texture values are not file references and are not reported: a particle texture named `atlas.` followed by an atlas name, such as `atlas.terrain`, `atlas.items`, or `atlas.shield`, which the game builds itself, and a `texture_set.json` layer holding a color, written as an array of numbers or as a string starting with `#`.
 
@@ -90,7 +90,7 @@ Fix: correct the id or add the missing definition. For animation controller stat
 
 ## PACK/303 links-to-vanilla
 
-A definition references a vanilla id, such as a geometry, texture, animation, or sound. Skipped for the texture content type, where linking to vanilla is expected.
+A definition references a vanilla id. Link kinds are geometry, texture, animation, render controller, sound, sound event, entity, and particle references. An entity or particle id is vanilla when it starts with `minecraft:`. Item references are not reported, because recipes use vanilla items as a normal part of the game. These vanilla ids are not reported either, because a pack uses them to get a standard game effect that it cannot provide itself: the enchantment glint textures `textures/misc/enchanted_item_glint` and `textures/misc/enchanted_actor_glint`, the render controllers `controller.render.default` and `controller.render.item_default`, and the particle texture `textures/particle/particles`. Skipped for the texture content type, where linking to vanilla is expected.
 
 Fix: include your own copy of the asset under your own namespaced id and reference that instead.
 

@@ -1,5 +1,6 @@
 import type { ArtNameKind, ArtNamePatterns } from "../../Types/ArtTypes.js";
 import type { ArtFolder } from "../../Types/ModelTypes.js";
+import CompanionLimits from "../Companion/CompanionLimits.js";
 
 export default abstract class ArtLimits {
     static readonly MARKETING_FOLDER: ArtFolder = "Marketing Art";
@@ -37,6 +38,10 @@ export default abstract class ArtLimits {
     static readonly MARKETING_HEIGHT = 1080;
     static readonly APPROVAL_SHEET_WIDTH = 5120;
     static readonly APPROVAL_SHEET_HEIGHT = 1600;
+    static readonly COMPANION_APPROVAL_SHEET_WIDTH = 1632;
+    static readonly COMPANION_APPROVAL_SHEET_HEIGHT = 1772;
+    static readonly COMPANION_ANIMATION_FOLDER = "animations";
+    static readonly COMPANION_PREVIEW_ANIMATIONS: readonly string[] = CompanionLimits.REQUIRED_ANIMATIONS;
     static readonly STORE_DPI = 72;
     static readonly MARKETING_DPI = 300;
     static readonly DPI_TOLERANCE = 0.01;
@@ -93,10 +98,20 @@ export default abstract class ArtLimits {
             ),
         ],
     };
+    private static readonly COMPANION_NAMES: ArtNamePatterns = {
+        marketing: [
+            ArtLimits.pattern(ArtLimits.EMOTE_STEM, ArtLimits.APPROVAL_SHEET_SUFFIX, ArtLimits.PNG_EXTENSION),
+            ArtLimits.pattern(ArtLimits.EMOTE_STEM, "", ArtLimits.GIF_EXTENSION),
+            ArtLimits.pattern(ArtLimits.EMOTE_STEM, ArtLimits.SIDELOAD_SUFFIX, ArtLimits.SIDELOAD_EXTENSION),
+            ArtLimits.pattern(ArtLimits.EMOTE_STEM, ArtLimits.BLOCKBENCH_PROJECT_SUFFIX, ArtLimits.BLOCKBENCH_PROJECT_EXTENSION),
+        ],
+        store: ArtLimits.EMOTE_NAMES.store,
+    };
     private static readonly NAMES_BY_KIND: Readonly<Record<ArtNameKind, ArtNamePatterns>> = {
         standard: ArtLimits.STANDARD_NAMES,
         persona: ArtLimits.PERSONA_NAMES,
         emote: ArtLimits.EMOTE_NAMES,
+        companion: ArtLimits.COMPANION_NAMES,
     };
 
     static namesFor(kind: ArtNameKind): ArtNamePatterns {
