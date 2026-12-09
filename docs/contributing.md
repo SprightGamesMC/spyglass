@@ -140,9 +140,9 @@ Semantic Versioning. The public interface is the command line in `docs/cli.md`, 
 
 Adding a field to the JSON report is minor and does not change `schema_version`. Text output is not part of the stable interface.
 
-`CHANGELOG.md` has an `Unreleased` section at the top with `Added`, `Changed`, `Fixed`, and `Removed` headings. Every pull request adds a line there.
+`CHANGELOG.md` has no `Unreleased` section. Every pull request adds its lines under the heading of the next version, with `Added`, `Changed`, `Fixed`, and `Removed` headings. The next version is the version in `package.json` increased by the table above. When the top heading is already newer than `package.json`, add the lines there, and raise that heading when the change needs a larger increase.
 
-Release: move `Unreleased` to a version heading, set the same version in `package.json`, `Main.TOOL_VERSION`, and the `$schema` URL in `README.md`, commit as `CHANGE | Release 1.2.0`, tag `v1.2.0`, push the tag. The publish workflow runs `lint` and `test` and publishes to npm with provenance.
+Release: set the version of the top heading in `package.json`, `Main.TOOL_VERSION`, and the `$schema` URL in `README.md`, commit as `CHANGE | Release 1.2.0`, tag `v1.2.0`, push the tag. The publish workflow runs `lint` and `test` and publishes to npm with provenance.
 
 The workflow authenticates with npm trusted publishing. GitHub Actions proves the run came from this repository and this workflow file, and npm returns a short lived credential. There is no npm token in the repository secrets, and the workflow file name is part of the trust record, so renaming `publish.yml` breaks publishing until the record is updated with `npm trust github`.
 

@@ -2,6 +2,14 @@
 
 All notable changes to Spyglass. Format follows Keep a Changelog. Versions follow Semantic Versioning as described in [Contributing](docs/contributing.md#versioning-and-releases).
 
+## [0.6.0]
+
+### Changed
+
+- Vanilla data built from samples tag `v1.26.70.3`. TEXTUREPACK/301 reports 39 more vanilla textures, from the new calcite, packed ice, snow brick, icicle, ice crystal, brittle ice, jukebox, and frostbite textures.
+- DEFINITION/501 and DEFINITION/502 compare spawn rule files against `1.26.70`, the highest spawn rule `format_version` in the vanilla data. It was `1.17.0`.
+- Reviewed format version constants, schemas, commands, script modules, and Marketplace limits against `v1.26.70.3`. No constant changed.
+
 ## [0.5.0]
 
 ### Added
