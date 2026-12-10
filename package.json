@@ -1,6 +1,6 @@
 {
     "name": "@sprightgames/spyglass",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "description": "Validation CLI for Minecraft Bedrock content.",
     "license": "MIT",
     "keywords": [

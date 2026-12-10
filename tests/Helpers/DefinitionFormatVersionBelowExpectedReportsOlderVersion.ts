@@ -14,11 +14,11 @@ export default abstract class DefinitionFormatVersionBelowExpectedReportsOlderVe
             expectFinding: false,
         },
         {
-            name: "entity 10.29.0 is the previous minor which is allowed",
+            name: "entity 10.29.0 is below the current release 10.30.20",
             path: "BP/entities/a.json",
             rootKey: "minecraft:entity",
             formatVersion: "10.29.0",
-            expectFinding: false,
+            expectFinding: true,
         },
         {
             name: "entity 0.30.20 has a lower major than the current release",
@@ -28,14 +28,14 @@ export default abstract class DefinitionFormatVersionBelowExpectedReportsOlderVe
             expectFinding: true,
         },
         {
-            name: "item 10.30.10 has a lower patch in the current minor which is allowed",
+            name: "item 10.30.10 is one release below the current release 10.30.20",
             path: "BP/items/a.json",
             rootKey: "minecraft:item",
             formatVersion: "10.30.10",
-            expectFinding: false,
+            expectFinding: true,
         },
         {
-            name: "item 10.28.90 is below the previous minor with any patch",
+            name: "item 10.28.90 is below the current release 10.30.20",
             path: "BP/items/a.json",
             rootKey: "minecraft:item",
             formatVersion: "10.28.90",
@@ -70,11 +70,11 @@ export default abstract class DefinitionFormatVersionBelowExpectedReportsOlderVe
             expectFinding: false,
         },
         {
-            name: "fog 10.28.10 has a lower patch in the minor of the version read from vanilla data which is allowed",
+            name: "fog 10.28.10 is below the version read from vanilla data 10.28.40",
             path: "RP/fogs/a.json",
             rootKey: "minecraft:fog_settings",
             formatVersion: "10.28.10",
-            expectFinding: false,
+            expectFinding: true,
         },
         {
             name: "fog 10.16.100 is more than one minor below the version read from vanilla data",
@@ -119,11 +119,11 @@ export default abstract class DefinitionFormatVersionBelowExpectedReportsOlderVe
             expectFinding: false,
         },
         {
-            name: "spawn rule 10.27.0 is the previous minor of the version read from vanilla data",
+            name: "spawn rule 10.27.0 is below the version read from vanilla data 10.28.40",
             path: "BP/spawn_rules/a.json",
             rootKey: "minecraft:spawn_rules",
             formatVersion: "10.27.0",
-            expectFinding: false,
+            expectFinding: true,
         },
         {
             name: "spawn rule 1.8.0 is more than one minor below the version read from vanilla data",

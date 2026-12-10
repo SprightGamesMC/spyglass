@@ -66,11 +66,7 @@ Fix: add missing required fields, correct value types, replace values that are n
 
 ## DEFINITION/501 format-version-below-expected
 
-The `format_version` is older than the expected version for the file type. Two comparison rules exist.
-
-Release rules apply where the expected version is the current release or a version read from vanilla data. The version counts as older when it is lower than the previous minor of the expected version with patch 0. The major and minor of the expected version and the previous minor are allowed with any patch number. Minor versions that were never released are skipped when finding the previous minor, as in MANIFEST/502.
-
-Exact rules apply where the expected version is fixed, and where the file type has a lowest version only. Any version lower than the expected version is reported.
+The `format_version` is older than the expected version for the file type. The expected version is the current release, a version read from vanilla data, a fixed version, or the lowest version of the file type. Any version lower than the expected version is reported, including a lower patch number. A lower patch number is an older game release, such as `1.26.60` below `1.26.70`.
 
 Fix: set `format_version` to the expected version and update any fields that changed in that format.
 

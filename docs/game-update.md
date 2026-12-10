@@ -128,6 +128,7 @@ Add one scenario input for any new feature that got a check in step 7.
 ## What never changes in a game update
 
 - Check IDs. A check that no longer applies is retired per `contributing.md`, never renumbered.
+- Check rules. A change to when a check reports, or to the expected result of a test case, is its own pull request, not part of the release pull request.
 - Severities. A game change does not change a severity.
 - The JSON report structure.
 - Any version number inside `tests/`. Tests read the current version from the vanilla data or use a fictional one.

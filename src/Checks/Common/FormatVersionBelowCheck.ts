@@ -3,12 +3,8 @@ import VersionUtilities from "../../Loaders/VersionUtilities.js";
 import FormatVersionComparisonCheck from "./FormatVersionComparisonCheck.js";
 
 export default abstract class FormatVersionBelowCheck extends FormatVersionComparisonCheck {
-    protected violates(version: GameVersion, expected: GameVersion, exactly: boolean): boolean {
-        if (exactly) {
-            return VersionUtilities.compare(version, expected) < 0;
-        }
-
-        return VersionUtilities.isBelowCurrent(version, expected);
+    protected violates(version: GameVersion, expected: GameVersion): boolean {
+        return VersionUtilities.compare(version, expected) < 0;
     }
 
     protected describe(actual: string, expected: string): string {
