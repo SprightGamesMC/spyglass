@@ -2,6 +2,12 @@
 
 All notable changes to Spyglass. Format follows Keep a Changelog. Versions follow Semantic Versioning as described in [Contributing](docs/contributing.md#versioning-and-releases).
 
+## [0.6.1]
+
+### Fixed
+
+- DEFINITION/501 reports every `format_version` lower than the expected version. In 0.6.0 it allowed any version down to the previous minor with patch 0, so with `1.26.70` current every version from `1.21.0` passed, including `1.26.60`. MANIFEST/502 and WORLD/501 are not changed.
+
 ## [0.6.0]
 
 ### Added
