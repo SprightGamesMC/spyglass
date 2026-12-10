@@ -47,7 +47,7 @@ Settings can be stored in `spyglass.config.json` in the current folder. Command 
 
 ```json
 {
-    "$schema": "https://unpkg.com/@sprightgames/spyglass@0.6.0/schema/spyglass.config.schema.json",
+    "$schema": "https://unpkg.com/@sprightgames/spyglass@0.6.1/schema/spyglass.config.schema.json",
     "contentType": "addon",
     "input": "build/validate",
     "failOn": "warning"
