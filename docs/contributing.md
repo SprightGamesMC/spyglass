@@ -151,7 +151,7 @@ Release:
 2. Run `npm run release -- --check v1.2.0`. It fails when any of those files or the top heading of `CHANGELOG.md` has another version.
 3. Commit as `CHANGE | Release 1.2.0`, push, and merge the pull request.
 4. On `main`, pull and run `npm run release`. It refuses when the working tree has changes, when `HEAD` is not `origin/main`, when a version does not match, or when the tag exists. Otherwise it creates the tag `v1.2.0` on `HEAD` and pushes it.
-5. The publish workflow runs `lint`, `test`, and `npm run release -- --check` with the tag, then publishes to npm with provenance. Check that the Publish run passed and that npm lists the version.
+5. The publish workflow runs `lint`, `test`, and `npm run release -- --check` with the tag, then publishes to npm with provenance. Check that the Publish run passed and that npm lists the version. npm can take a few minutes after the run to list it, so check with `npm view @sprightgames/spyglass version --prefer-online`.
 
 Never create or push a release tag manually. When a Publish run fails before `npm publish`, nothing is on npm. Fix the cause on `main`, delete the tag with `git tag -d v1.2.0` and `git push origin :refs/tags/v1.2.0`, and run `npm run release` again.
 
