@@ -10,7 +10,7 @@ export default class TooManyFreeSkins extends Check {
         number: SkinChecks.TOO_MANY_FREE_SKINS,
         slug: "too-many-free-skins",
         severity: "error",
-        description: "More than " + SkinLimits.FREE_SKIN_COUNT_LIMIT + " free skins",
+        description: "Skin pack has a free skin",
         excludedContentTypes: ["world"],
     };
 
@@ -26,7 +26,7 @@ export default class TooManyFreeSkins extends Check {
 
             findings.push(
                 this.finding(
-                    "skins.json has " + count + " free skins, the limit is " + SkinLimits.FREE_SKIN_COUNT_LIMIT,
+                    "skins.json has " + count + " skins with type free, skin packs may not contain free skins",
                     definition.path,
                     definition.pack.root,
                     { field: "skins" }

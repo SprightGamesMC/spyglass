@@ -2,6 +2,13 @@
 
 All notable changes to Spyglass. Format follows Keep a Changelog. Versions follow Semantic Versioning as described in [Contributing](docs/contributing.md#versioning-and-releases).
 
+## [0.7.0]
+
+### Changed
+
+- SKIN/401 allows at most 20 skins, down from 80, as the skin pack policy requires since 2026-12-15. A pack that was live with more than 20 skins before that date may keep its count, but this check still reports it.
+- SKIN/402 reports any skin with `type` set to `free`. Before, it allowed up to 2. Skin packs may not contain free skins since 2026-12-15.
+
 ## [0.6.1]
 
 ### Fixed

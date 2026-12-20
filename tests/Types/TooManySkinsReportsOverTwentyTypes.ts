@@ -1,3 +1,3 @@
 import type { SkinCheckCase } from "./Core/SkinFixtureTypes.js";
 
-export type TooManyFreeSkinsReportsOverTwoCase = SkinCheckCase;
+export type TooManySkinsReportsOverTwentyCase = SkinCheckCase;

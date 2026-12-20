@@ -4,7 +4,7 @@
   "layout": "marketplace",
   "passed": false,
   "counts": {
-    "error": 10,
+    "error": 11,
     "warning": 0,
     "recommendation": 0
   },
@@ -73,6 +73,16 @@
       "severity": "error",
       "path": "Content/skin_pack/texts/en_US.lang",
       "pack": "Content/skin_pack"
+    },
+    {
+      "id": "SKIN/402",
+      "slug": "too-many-free-skins",
+      "severity": "error",
+      "path": "Content/skin_pack/skins.json",
+      "pack": "Content/skin_pack",
+      "location": {
+        "field": "skins"
+      }
     },
     {
       "id": "SKIN/403",

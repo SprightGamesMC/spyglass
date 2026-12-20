@@ -1,9 +1,9 @@
 import LanguageCatalogReader from "../../Loaders/LanguageCatalogReader.js";
 
 export default abstract class SkinLimits {
-    static readonly SKIN_COUNT_LIMIT = 80;
+    static readonly SKIN_COUNT_LIMIT = 20;
     static readonly SKIN_COUNT_MINIMUM = 5;
-    static readonly FREE_SKIN_COUNT_LIMIT = 2;
+    static readonly FREE_SKIN_COUNT_LIMIT = 0;
     static readonly ENGLISH_LANG_FILE = LanguageCatalogReader.PRIMARY_LANG_FILE;
     static readonly PACK_ICON_PREFIX = "pack_icon";
     static readonly FREE_PURCHASE_TYPE = "free";

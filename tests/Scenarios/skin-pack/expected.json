@@ -4,7 +4,7 @@
   "layout": "standard",
   "passed": false,
   "counts": {
-    "error": 10,
+    "error": 11,
     "warning": 0,
     "recommendation": 0
   },
@@ -73,6 +73,16 @@
       "severity": "error",
       "path": "texts/en_US.lang",
       "pack": ""
+    },
+    {
+      "id": "SKIN/402",
+      "slug": "too-many-free-skins",
+      "severity": "error",
+      "path": "skins.json",
+      "pack": "",
+      "location": {
+        "field": "skins"
+      }
     },
     {
       "id": "SKIN/403",

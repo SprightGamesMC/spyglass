@@ -19,8 +19,8 @@ Runs for: world, skin.
 | SKIN/207 | purchase-type-invalid | error | Skin type is not free or paid |
 | SKIN/301 | texture-not-in-skins-json | error | Texture file not referenced by skins.json |
 | SKIN/302 | lang-key-not-in-skins-json | error | Skin .lang key has no matching skin |
-| SKIN/401 | too-many-skins | error | More than 80 skins |
-| SKIN/402 | too-many-free-skins | error | More than 2 free skins |
+| SKIN/401 | too-many-skins | error | More than 20 skins |
+| SKIN/402 | too-many-free-skins | error | Skin pack has a free skin |
 | SKIN/403 | too-few-skins | error | Fewer than 5 skins |
 | SKIN/601 | texture-duplicate | warning | Two skins share a texture file |
 | SKIN/701 | cape-not-allowed | error | Skin has a cape |
@@ -95,15 +95,15 @@ Fix: remove the key, or add the skin it refers to.
 
 ## SKIN/401 too-many-skins
 
-`skins.json` lists more than 80 skins.
+`skins.json` lists more than 20 skins. A pack that was already live with more than 20 skins on 2026-12-15 may keep its count in an update but may not add skins. This check cannot tell such a pack apart and reports it.
 
-Fix: remove skins until 80 or fewer remain, or split the pack.
+Fix: remove skins until 20 or fewer remain, or split the pack.
 
 ## SKIN/402 too-many-free-skins
 
-`skins.json` lists more than 2 skins with `type` set to `free`.
+`skins.json` lists a skin with `type` set to `free`. Skin packs may not contain free skins since 2026-12-15.
 
-Fix: change the `type` of extra skins to `paid`.
+Fix: change the `type` of every free skin to `paid`.
 
 ## SKIN/403 too-few-skins
 
