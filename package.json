@@ -1,6 +1,6 @@
 {
     "name": "@sprightgames/spyglass",
-    "version": "0.6.1",
+    "version": "0.7.0",
     "description": "Validation CLI for Minecraft Bedrock content.",
     "license": "MIT",
     "keywords": [
@@ -55,7 +55,9 @@
         "test:unit": "node --import tsx --test \"tests/Unit/**/*.test.ts\"",
         "vanilla": "node --import tsx scripts/BuildVanillaData.ts",
         "vanilla:check": "node --import tsx scripts/BuildVanillaData.ts --check",
-        "words": "node --import tsx scripts/BuildWordLists.ts"
+        "words": "node --import tsx scripts/BuildWordLists.ts",
+        "version": "node --import tsx scripts/Release.ts --sync",
+        "release": "node --import tsx scripts/Release.ts"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",

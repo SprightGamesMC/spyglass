@@ -18,6 +18,8 @@ A check that does not match its doc is a bug in whichever one is wrong.
 
 `npm run lint`, `npm run fmt`, `npm test`, `npm run build`. Never edit `dist/`.
 
+Release with `npm version <version>` and `npm run release` as `docs/contributing.md` describes. Never tag manually. Before saying whether a version is released, fetch tags, read the npm registry, and read the Publish workflow runs.
+
 ## Fixed rules
 
 - One class per check, one unit test each with a pass and a fail case.

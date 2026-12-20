@@ -145,7 +145,15 @@ Adding a field to the JSON report is minor and does not change `schema_version`.
 
 `CHANGELOG.md` has no `Unreleased` section. Every pull request adds its lines under the heading of the next version, with `Added`, `Changed`, `Fixed`, and `Removed` headings. The next version is the version in `package.json` increased by the table above. When the top heading is already newer than `package.json`, add the lines there, and raise that heading when the change needs a larger increase.
 
-Release: set the version of the top heading in `package.json`, `Main.TOOL_VERSION`, and the `$schema` URL in `README.md`, commit as `CHANGE | Release 1.2.0`, tag `v1.2.0`, push the tag. The publish workflow runs `lint` and `test` and publishes to npm with provenance.
+Release:
+
+1. On the branch of the pull request, run `npm version 1.2.0` with the version of the top heading. It sets the version in `package.json`, `package-lock.json`, `Main.TOOL_VERSION`, and the `$schema` URL in `README.md`. `.npmrc` sets `git-tag-version=false`, so it does not commit or tag.
+2. Run `npm run release -- --check v1.2.0`. It fails when any of those files or the top heading of `CHANGELOG.md` has another version.
+3. Commit as `CHANGE | Release 1.2.0`, push, and merge the pull request.
+4. On `main`, pull and run `npm run release`. It refuses when the working tree has changes, when `HEAD` is not `origin/main`, when a version does not match, or when the tag exists. Otherwise it creates the tag `v1.2.0` on `HEAD` and pushes it.
+5. The publish workflow runs `lint`, `test`, and `npm run release -- --check` with the tag, then publishes to npm with provenance. Check that the Publish run passed and that npm lists the version.
+
+Never create or push a release tag manually. When a Publish run fails before `npm publish`, nothing is on npm. Fix the cause on `main`, delete the tag with `git tag -d v1.2.0` and `git push origin :refs/tags/v1.2.0`, and run `npm run release` again.
 
 The workflow authenticates with npm trusted publishing. GitHub Actions proves the run came from this repository and this workflow file, and npm returns a short lived credential. There is no npm token in the repository secrets, and the workflow file name is part of the trust record, so renaming `publish.yml` breaks publishing until the record is updated with `npm trust github`.
 
@@ -154,3 +162,5 @@ Dependency updates come as grouped monthly pull requests. Only development depen
 ## Commits
 
 `TYPE | Description`, or `TYPE | TICKET | Description`. Types: `ADD`, `CHANGE`, `FIX`. Example: `ADD | Add ART checks`.
+
+Branch names start with the name of the author: `<Author>/<Description>` in PascalCase. Example: `James/SkinPackLimits`.

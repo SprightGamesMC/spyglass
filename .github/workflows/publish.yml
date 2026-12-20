@@ -21,7 +21,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      - run: node -e "const v=require('./package.json').version; if ('v'+v !== process.env.TAG) { console.error('package.json version '+v+' does not match tag '+process.env.TAG); process.exit(1) }"
+      - run: npm run release -- --check "$TAG"
         env:
           TAG: ${{ github.ref_name }}
       - run: npm publish --provenance --access public
