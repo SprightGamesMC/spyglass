@@ -2,6 +2,13 @@
 
 All notable changes to Spyglass. Format follows Keep a Changelog. Versions follow Semantic Versioning as described in [Contributing](docs/contributing.md#versioning-and-releases).
 
+## [0.7.1]
+
+### Fixed
+
+- PACK/301 reports an unused texture that has a texture set, together with the texture set and its layer images. Before, every image that a texture set names counted as used, even when nothing used the texture set.
+- PACK/301 reports a MER, MERS, normal, or heightmap image that no texture set names. Before, every texture whose name ends in `_mer`, `_mers`, `_normal`, or `_heightmap` was skipped.
+
 ## [0.7.0]
 
 ### Changed

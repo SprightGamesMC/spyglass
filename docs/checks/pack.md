@@ -13,7 +13,7 @@ Runs for: addon, world, skin, texture, persona.
 | PACK/202 | unknown-json | error | JSON file in a location the tool cannot classify |
 | PACK/203 | file-name-blocked | error | File name is reserved by the game |
 | PACK/204 | file-outside-pack | error | File or folder not inside any pack |
-| PACK/301 | asset-unused | warning | Texture or sound file not referenced by anything |
+| PACK/301 | asset-unused | warning | Texture, texture set, or sound file not referenced by anything |
 | PACK/302 | link-not-found | warning | Definition references an id that does not exist |
 | PACK/303 | links-to-vanilla | recommendation | Definition references a vanilla id |
 | PACK/401 | size-over-limit | error | Content larger than 250 MB |
@@ -68,15 +68,16 @@ Fix: move the file into its pack or remove it. If a whole folder is reported, ch
 
 ## PACK/301 asset-unused
 
-A texture or audio file is not referenced by any definition in the content. Only textures under `textures/` and audio under `sounds/` inside resource packs are checked. A file under `subpacks/<folder>/` is measured by its path inside the subpack, so a subpack texture counts as referenced when a definition names the path it provides. Images in other folders such as `font/` are found by the game by path and are not reported.
+A texture, texture set, or audio file is not referenced by any definition in the content. Only textures and texture sets under `textures/` and audio under `sounds/` inside resource packs are checked. A file under `subpacks/<folder>/` is measured by its path inside the subpack, so a subpack texture counts as referenced when a definition names the path it provides. Images in other folders such as `font/` are found by the game by path and are not reported.
 
 UI files can build texture paths from expressions. Every quoted literal starting with `textures/` inside such an expression is treated as a path prefix, and every texture under that prefix counts as referenced.
+
+A texture set is used when its texture path is used. For `textures/entity/light.texture_set.json` that path is `textures/entity/light`. A texture set makes its layer images used only when the texture set is used. When nothing uses `textures/entity/light`, one run reports the texture set and every layer image that nothing else uses. A MER, MERS, normal, or heightmap image that no texture set names is reported like any other texture.
 
 Exempt files:
 
 - A file whose pack relative path matches a vanilla path, because the game references it. For textures the match ignores the file extension. For sounds the path without the file extension is also compared to the file paths listed in the vanilla `sound_definitions.json`, because the game includes some sound files that the samples repository does not have.
 - A file under a folder the game reads by path that is not in the vanilla samples. These are listed in `src/Data/VanillaEnginePaths.ts`.
-- Texture set companion files whose name ends in `_mer`, `_mers`, `_normal`, or `_heightmap`.
 
 Fix: reference the file from a definition such as a texture map, sound definition, or client entity, or remove it.
 

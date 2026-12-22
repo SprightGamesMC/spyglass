@@ -1,6 +1,5 @@
 import type { LinkKind } from "../../Types/CrossReferenceTypes.js";
 import type { ItemKind, PackType } from "../../Types/ModelTypes.js";
-import TextureSuffixes from "../../Data/TextureSuffixes.js";
 import ModelBuilder from "../../Model/ModelBuilder.js";
 
 export default abstract class PackLimits {
@@ -44,7 +43,11 @@ export default abstract class PackLimits {
         skin: ["json", "lang", "png", "tga", "jpg", "jpeg"],
         persona: ["json", "lang", "png", "tga"],
     };
-    static readonly ASSET_FOLDERS: Readonly<Partial<Record<ItemKind, string>>> = { texture: "textures/", sound: "sounds/" };
+    static readonly ASSET_FOLDERS: Readonly<Partial<Record<ItemKind, string>>> = {
+        texture: "textures/",
+        texture_set: "textures/",
+        sound: "sounds/",
+    };
     static readonly SHARED_ADDON_BLOCKED_PATHS: readonly string[] = [
         "font/emoticons.json",
         "credits/end.txt",
@@ -66,7 +69,6 @@ export default abstract class PackLimits {
         behavior: ["structures/sulfur_spring"],
     };
     static readonly EXPERIMENTAL_KINDS: readonly ItemKind[] = ["aim_assist_preset", "aim_assist_category", "behavior_tree", "spawn_group"];
-    static readonly TEXTURE_SET_COMPANION_SUFFIXES: readonly string[] = TextureSuffixes.COMPANION;
     static readonly VANILLA_COPY_EXEMPT_PATHS: readonly string[] = ["texts/languages.json"];
     static readonly PARTIAL_COPY_EXTENSIONS: readonly string[] = ["json", "material"];
     static readonly PARTIAL_COPY_FILE_NAMES: readonly string[] = [
